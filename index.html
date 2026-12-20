@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bro Earn</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="//libtl.com/sdk.js" data-zone="1234567" data-sdk="show_1234567"></script>
+<style>
+body{font-family:sans-serif;background:#0f1228;color:#fff;text-align:center;padding:20px}
+button{background:#00c853;color:#fff;border:0;padding:16px 24px;border-radius:14px;font-size:18px;margin:10px;width:90%}
+.card{background:#1c2145;padding:20px;border-radius:18px;margin:15px 0}
+</style></head><body>
+<h1>💰 Bro Earn</h1>
+<p id="user">Welcome</p>
+<div class="card"><h2>Points: <span id="pts">0</span></h2></div>
+<button onclick="adDekho()">📺 Ad Dekho +50</button>
+<button onclick="daily()">🎁 Daily Bonus +100</button>
+<button onclick="spin()">🎡 Spin</button>
+<script>
+let tg=window.Telegram.WebApp; tg.expand();
+if(tg.initDataUnsafe.user) user.innerText="Hello "+tg.initDataUnsafe.user.first_name;
+let p=+localStorage.getItem("pts")||0; pts.innerText=p;
+function save(){localStorage.setItem("pts",p);pts.innerText=p}
+function adDekho(){
+  if(typeof show_1234567==="function"){
+    show_1234567().then(()=>{p+=50;save();alert("+50 points!")})
+    .catch(()=>alert("Ad load holo na"));
+  } else alert("Zone ID thik koro");
+}
+function daily(){
+  let d=new Date().toDateString();
+  if(localStorage.getItem("daily")==d) return alert("Ajke neya hoyeche");
+  localStorage.setItem("daily",d); p+=100; save(); alert("+100 points!");
+}
+function spin(){
+  let w=[0,10,20,50,100][Math.floor(Math.random()*5)];
+  p+=w; save(); alert("Spin-e paicho: "+w);
+}
+</script></body></html>
