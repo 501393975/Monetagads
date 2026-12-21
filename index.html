@@ -8,361 +8,438 @@
 <title>Telegram Mini App - Monetag Ads</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src='//libtl.com/sdk.js' data-zone='12533103' data-sdk='show_12533103'></script>
+<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  :root{
-    color-scheme: light dark;
-    --bg:#eef3f8; --card:#ffffff; --card2:#f4f8fc; --text:#12212f; --muted:#63798c;
-    --line:#dce7f0; --blue:#229ed9; --blue2:#1b7fb8; --gold:#f5a623; --gold2:#ffcf5c;
-    --green:#1faa59; --red:#e5484d; --violet:#7c5cff;
-    --shadow:0 10px 30px rgba(18,50,80,.10);
-    --nav-h:68px;
-  }
-  @media (prefers-color-scheme: dark){
-    :root{ --bg:#0e1621; --card:#17212b; --card2:#1e2c3a; --text:#eef5fb; --muted:#8aa0b4;
-      --line:#26394c; --shadow:0 10px 30px rgba(0,0,0,.35); }
-  }
-  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
-  html{scroll-behavior:smooth}
-  body{margin:0; font-family:"Hind Siliguri",system-ui,sans-serif; background:var(--bg); color:var(--text);
-    padding-bottom:calc(var(--nav-h) + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 14px);}
-  button,input,select,textarea{font:inherit; min-height:44px}
-  button{cursor:pointer; border:0}
-  .app{max-width:480px; margin:0 auto; min-height:100dvh; position:relative}
-  @media(min-width:640px){
-    body{background:radial-gradient(900px 500px at 20% -10%, rgba(34,158,217,.25), transparent 60%),
-      radial-gradient(700px 500px at 90% 110%, rgba(245,166,35,.18), transparent 60%), var(--bg)}
-    .app{box-shadow:0 0 0 1px var(--line), var(--shadow); background:var(--bg)}
-  }
-
-  /* Header */
-  .hero{background:linear-gradient(150deg,#2aabee 0%,#229ed9 45%,#1668a3 100%); color:#fff;
-    padding:18px 18px 54px; border-radius:0 0 28px 28px; position:relative; overflow:hidden}
-  .hero::after{content:""; position:absolute; width:260px;height:260px;border-radius:50%;
-    background:rgba(255,255,255,.12); right:-90px; top:-110px}
-  .hero::before{content:""; position:absolute; width:150px;height:150px;border-radius:50%;
-    background:rgba(255,255,255,.09); left:-50px; bottom:-70px}
-  .user-row{display:flex; align-items:center; gap:12px; position:relative; z-index:1}
-  .avatar{width:52px;height:52px;border-radius:50%; background:linear-gradient(140deg,var(--gold2),var(--gold));
-    display:grid;place-items:center; font-weight:700; font-size:22px; color:#5a3a00; overflow:hidden; flex:none;
-    border:2px solid rgba(255,255,255,.7)}
-  .avatar img{width:100%;height:100%;object-fit:cover}
-  .user-row h1{font-size:19px; margin:0; line-height:1.2}
-  .user-row p{margin:2px 0 0; font-size:13px; opacity:.88}
-  .mode-pill{margin-left:auto; background:rgba(0,0,0,.22); color:#fff; font-size:12px; font-weight:600;
-    padding:6px 11px; border-radius:999px; display:flex; align-items:center; gap:6px; flex:none}
-  .dot{width:8px;height:8px;border-radius:50%;background:var(--gold2)}
-  .dot.on{background:#4be38a}
-  .balance-card{position:relative; z-index:1; margin-top:18px; background:rgba(255,255,255,.14);
-    border:1px solid rgba(255,255,255,.35); border-radius:20px; padding:16px; backdrop-filter:blur(6px)}
-  .balance-card .lbl{font-size:13px; opacity:.9; display:flex; justify-content:space-between}
-  .balance{font-size:40px; font-weight:700; line-height:1.1; display:flex; align-items:center; gap:10px}
-  .coin{width:34px;height:34px;border-radius:50%; flex:none; display:grid;place-items:center;
-    background:radial-gradient(circle at 35% 30%, #ffe9a8, var(--gold) 70%); color:#7a4d00;
-    font-size:18px; font-weight:700; box-shadow:inset 0 0 0 2px rgba(122,77,0,.35)}
-  .balance small{font-size:15px; font-weight:600; opacity:.9}
-  .level-bar{height:8px; background:rgba(0,0,0,.25); border-radius:99px; margin-top:10px; overflow:hidden}
-  .level-bar i{display:block;height:100%; background:linear-gradient(90deg,var(--gold2),var(--gold)); border-radius:99px; transition:width .5s}
-  .level-txt{font-size:12.5px; opacity:.92; margin-top:6px}
-
-  main{padding:0 16px; margin-top:-38px; position:relative; z-index:2}
-  .page{display:none; animation:fade .25s ease}
-  .page.active{display:block}
-  @keyframes fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
-  @media (prefers-reduced-motion: reduce){ .page{animation:none} .wheel{transition:none!important} }
-
-  .card{background:var(--card); border:1px solid var(--line); border-radius:20px; padding:16px; margin-bottom:14px; box-shadow:var(--shadow)}
-  .card h2{font-size:17px; margin:0 0 4px}
-  .card .sub{color:var(--muted); font-size:13.5px; margin:0 0 12px; line-height:1.45}
-  .btn{display:flex; align-items:center; justify-content:center; gap:8px; width:100%;
-    background:linear-gradient(140deg,#2aabee,var(--blue2)); color:#fff; font-weight:700; font-size:16px;
-    padding:13px 16px; border-radius:14px; box-shadow:0 8px 18px rgba(34,158,217,.35)}
-  .btn:active{transform:scale(.985)}
-  .btn:disabled{opacity:.55; box-shadow:none; cursor:not-allowed}
-  .btn.gold{background:linear-gradient(140deg,var(--gold2),var(--gold)); color:#5a3a00; box-shadow:0 8px 18px rgba(245,166,35,.35)}
-  .btn.ghost{background:var(--card2); color:var(--text); border:1px solid var(--line); box-shadow:none}
-  .btn.green{background:linear-gradient(140deg,#2ecc71,var(--green)); box-shadow:0 8px 18px rgba(31,170,89,.3)}
-  .btn.small{width:auto; padding:9px 16px; font-size:14px; min-height:40px}
-  .row{display:flex; gap:10px} .row>*{flex:1}
-
-  .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px}
-  .stat{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px 8px; text-align:center; box-shadow:var(--shadow)}
-  .stat b{font-size:19px; display:block}
-  .stat span{font-size:12px; color:var(--muted)}
-
-  .ad-item{display:flex; gap:12px; align-items:center; padding:13px 0; border-bottom:1px solid var(--line)}
-  .ad-item:last-child{border-bottom:0; padding-bottom:2px}
-  .ad-item:first-of-type{padding-top:2px}
-  .ic{width:46px;height:46px;border-radius:14px; display:grid;place-items:center; flex:none; color:#fff}
-  .ic svg{width:24px;height:24px}
-  .ic.blue{background:linear-gradient(140deg,#2aabee,#1668a3)}
-  .ic.violet{background:linear-gradient(140deg,#9a7bff,#6a3df0)}
-  .ic.gold{background:linear-gradient(140deg,var(--gold2),var(--gold)); color:#5a3a00}
-  .ic.green{background:linear-gradient(140deg,#2ecc71,#128a44)}
-  .ad-item .info{flex:1; min-width:0}
-  .ad-item .info b{font-size:15.5px; display:block}
-  .ad-item .info span{font-size:13px; color:var(--muted); line-height:1.35; display:block}
-  .pts{font-size:12.5px; font-weight:700; color:var(--gold); white-space:nowrap}
-
-  .switch{position:relative; width:52px; height:32px; flex:none}
-  .switch input{position:absolute; opacity:0; width:100%; height:100%; margin:0; cursor:pointer; z-index:2}
-  .switch i{position:absolute; inset:0; background:var(--line); border-radius:99px; transition:.2s}
-  .switch i::after{content:""; position:absolute; width:26px;height:26px;border-radius:50%; background:#fff; top:3px; left:3px; transition:.2s; box-shadow:0 2px 6px rgba(0,0,0,.25)}
-  .switch input:checked + i{background:var(--green)}
-  .switch input:checked + i::after{left:23px}
-
-  label.f{display:block; font-size:13.5px; font-weight:600; margin:12px 0 6px}
-  input[type=text],input[type=number],input[type=url],select,textarea{
-    width:100%; padding:12px 14px; border:1.5px solid var(--line); border-radius:13px;
-    background:var(--card2); color:var(--text); font-size:15px; outline:none}
-  input:focus,select:focus,textarea:focus{border-color:var(--blue)}
-  textarea{font-family:"Space Mono",monospace; font-size:12.5px; min-height:64px; resize:vertical}
-  .hint{font-size:12.5px; color:var(--muted); line-height:1.5; margin-top:6px}
-  code{font-family:"Space Mono",monospace; font-size:12px; background:var(--card2); border:1px solid var(--line);
-    padding:1px 6px; border-radius:6px; word-break:break-all}
-
-  .steps{margin:0; padding:0; list-style:none; counter-reset:st}
-  .steps li{counter-increment:st; position:relative; padding:0 0 14px 42px; font-size:14.5px; line-height:1.55}
-  .steps li::before{content:counter(st); position:absolute; left:0; top:0; width:30px;height:30px; border-radius:50%;
-    background:linear-gradient(140deg,#2aabee,var(--blue2)); color:#fff; font-weight:700; display:grid; place-items:center; font-size:14px}
-  .steps li:not(:last-child)::after{content:""; position:absolute; left:14px; top:34px; bottom:2px; width:2px; background:var(--line)}
-  .steps b{color:var(--blue2)}
-  @media (prefers-color-scheme: dark){ .steps b{color:#5cc3f5} }
-  .steps a{color:var(--blue2); font-weight:600}
-
-  /* Spin */
-  .wheel-wrap{display:grid; place-items:center; padding:8px 0 4px; position:relative}
-  .pointer{width:0;height:0; border-left:14px solid transparent; border-right:14px solid transparent;
-    border-top:22px solid var(--red); position:relative; z-index:3; margin-bottom:-8px; filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
-  .wheel{width:min(290px,78vw); aspect-ratio:1; border-radius:50%; position:relative;
-    border:10px solid var(--card); outline:3px solid var(--gold); box-shadow:var(--shadow);
-    transition:transform 4.6s cubic-bezier(.12,.8,.08,1)}
-  .wheel .seg{position:absolute; left:50%; top:50%; font-weight:700; font-size:16px; color:#fff;
-    transform-origin:0 0; text-shadow:0 1px 3px rgba(0,0,0,.4)}
-  .wheel .hub{position:absolute; inset:50% auto auto 50%; transform:translate(-50%,-50%);
-    width:64px;height:64px;border-radius:50%; background:var(--card); display:grid;place-items:center;
-    font-weight:700; font-size:13px; box-shadow:0 4px 14px rgba(0,0,0,.25); z-index:2; text-align:center; line-height:1.15}
-
-  .task{display:flex; gap:12px; align-items:center; padding:12px 0; border-bottom:1px solid var(--line)}
-  .task:last-child{border-bottom:0}
-  .task .info{flex:1; min-width:0}
-  .task b{font-size:15px; display:block}
-  .task span{font-size:13px; color:var(--muted)}
-  .prog{height:6px; background:var(--card2); border:1px solid var(--line); border-radius:99px; margin-top:6px; overflow:hidden}
-  .prog i{display:block; height:100%; background:var(--green); border-radius:99px}
-  .done-tag{color:var(--green); font-weight:700; font-size:13.5px; white-space:nowrap}
-
-  .hist{display:flex; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); font-size:14px}
-  .hist:last-child{border-bottom:0}
-  .hist span{color:var(--muted); font-size:12.5px; display:block}
-  .hist b.plus{color:var(--green)} .hist b.minus{color:var(--red)}
-  .empty{color:var(--muted); font-size:14px; text-align:center; padding:14px 0}
-  .badge{display:inline-block; font-size:11.5px; font-weight:700; padding:2px 9px; border-radius:99px;
-    background:rgba(245,166,35,.18); color:#b97a08}
-  .badge.ok{background:rgba(31,170,89,.15); color:var(--green)}
-
-  /* Bottom nav */
-  nav{position:fixed; left:50%; transform:translateX(-50%); bottom:0; width:100%; max-width:480px; z-index:50;
-    background:var(--card); border-top:1px solid var(--line); display:flex;
-    padding:6px 4px calc(6px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
-  nav button{flex:1; background:none; color:var(--muted); display:flex; flex-direction:column; align-items:center; gap:2px;
-    font-size:11.5px; font-weight:600; padding:6px 0 2px; border-radius:12px; min-height:52px}
-  nav button svg{width:23px;height:23px}
-  nav button.active{color:var(--blue2)}
-  @media (prefers-color-scheme: dark){ nav button.active{color:#5cc3f5} }
-
-  /* Toast + modal */
-  #toast{position:fixed; left:50%; bottom:calc(var(--nav-h) + 22px); transform:translate(-50%,20px); z-index:90;
-    background:#12212f; color:#fff; padding:12px 18px; border-radius:14px; font-size:14.5px; font-weight:600;
-    opacity:0; pointer-events:none; transition:.25s; max-width:88vw; text-align:center; box-shadow:0 12px 30px rgba(0,0,0,.35)}
-  #toast.show{opacity:1; transform:translate(-50%,0)}
-  .modal{position:fixed; inset:0; background:rgba(5,15,25,.72); z-index:80; display:none; place-items:center; padding:20px}
-  .modal.open{display:grid}
-  .modal-box{background:var(--card); border-radius:22px; padding:22px; width:100%; max-width:380px; text-align:center}
-  .modal-box h3{margin:0 0 6px; font-size:19px}
-  .modal-box p{color:var(--muted); font-size:14px; line-height:1.55; margin:0 0 16px}
-  .big-pts{font-size:34px; font-weight:700; color:var(--gold); margin:4px 0 10px}
+:root{color-scheme:light dark;--bg:#e9f1f8;--card:#fff;--card2:#f2f7fb;--text:#10222f;--muted:#61798d;--line:#dbe7f1;--blue:#229ed9;--blue2:#1473ad;--gold:#f5a623;--gold2:#ffcf5c;--green:#18a957;--red:#e5484d;--violet:#7c5cff;--shadow:0 12px 32px rgba(16,55,88,.11);--nav-h:70px}
+@media(prefers-color-scheme:dark){:root{--bg:#0b141f;--card:#16232f;--card2:#1d2e3e;--text:#eef6fc;--muted:#90a8bc;--line:#263c4f;--shadow:0 12px 32px rgba(0,0,0,.38)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Hind Siliguri",system-ui,sans-serif;background:var(--bg);color:var(--text);padding-bottom:calc(var(--nav-h) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 16px)}
+button,input,select,textarea{font:inherit;min-height:44px}button{cursor:pointer;border:0}
+.app{max-width:480px;margin:0 auto;min-height:100dvh;position:relative}
+@media(min-width:640px){body{background:radial-gradient(900px 520px at 15% -10%,rgba(34,158,217,.28),transparent 60%),radial-gradient(720px 520px at 95% 110%,rgba(245,166,35,.2),transparent 60%),var(--bg)}.app{box-shadow:0 0 0 1px var(--line),var(--shadow);background:var(--bg)}}
+.hero{background:linear-gradient(150deg,#35b6f2,#229ed9 42%,#12669e 100%);color:#fff;padding:18px 18px 58px;border-radius:0 0 30px 30px;position:relative;overflow:hidden}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.12)}
+.hero::before{width:280px;height:280px;right:-100px;top:-130px}.hero::after{width:170px;height:170px;left:-60px;bottom:-90px;background:rgba(255,255,255,.08)}
+.user-row{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+.avatar{width:54px;height:54px;border-radius:50%;background:linear-gradient(140deg,var(--gold2),var(--gold));display:grid;place-items:center;font-family:Sora,sans-serif;font-weight:800;font-size:22px;color:#5a3a00;overflow:hidden;flex:none;border:2px solid rgba(255,255,255,.75)}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.user-row h1{font-size:19px;margin:0;line-height:1.2}.user-row p{margin:2px 0 0;font-size:13px;opacity:.9}
+.mode-pill{margin-left:auto;background:rgba(0,0,0,.24);color:#fff;font-size:12px;font-weight:700;padding:7px 11px;border-radius:999px;display:flex;align-items:center;gap:6px;flex:none}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--gold2)}.dot.on{background:#4be38a;box-shadow:0 0 0 4px rgba(75,227,138,.22)}
+.balance-card{position:relative;z-index:1;margin-top:18px;background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.1));border:1px solid rgba(255,255,255,.38);border-radius:22px;padding:17px;backdrop-filter:blur(8px);overflow:hidden}
+.balance-card::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.16) 50%,transparent 65%);transform:translateX(-120%);animation:shine 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+.lbl{font-size:13px;opacity:.92;display:flex;justify-content:space-between;gap:8px}
+.balance{font-family:Sora,sans-serif;font-size:42px;font-weight:800;line-height:1.12;display:flex;align-items:center;gap:10px}
+.coin{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#ffe9a8,var(--gold) 72%);color:#7a4d00;font-size:18px;box-shadow:inset 0 0 0 2px rgba(122,77,0,.35)}
+.balance small{font-size:15px;font-weight:600;opacity:.9}
+.bdt-row{display:flex;justify-content:space-between;font-size:13px;opacity:.94;margin-top:2px}
+.level-bar{height:9px;background:rgba(0,0,0,.25);border-radius:99px;margin-top:12px;overflow:hidden}
+.level-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));border-radius:99px;transition:width .6s}
+.level-txt{font-size:12.5px;opacity:.94;margin-top:7px;display:flex;justify-content:space-between;gap:8px}
+main{padding:0 16px;margin-top:-42px;position:relative;z-index:2}
+.page{display:none;animation:fade .28s ease}.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.page{animation:none}.wheel{transition:none!important}.balance-card::after{animation:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:17px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card h2{font-size:17.5px;margin:0 0 4px}.card .sub{color:var(--muted);font-size:13.5px;margin:0 0 12px;line-height:1.5}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tag{font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:99px;background:rgba(34,158,217,.13);color:var(--blue2);white-space:nowrap}
+@media(prefers-color-scheme:dark){.tag{color:#6fcbf7}}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:linear-gradient(140deg,#2aabee,var(--blue2));color:#fff;font-weight:700;font-size:16px;padding:13px 16px;border-radius:15px;box-shadow:0 9px 20px rgba(34,158,217,.32);transition:transform .12s}
+.btn:active{transform:scale(.985)}.btn:disabled{opacity:.52;box-shadow:none;cursor:not-allowed}
+.btn.gold{background:linear-gradient(140deg,var(--gold2),var(--gold));color:#5a3a00;box-shadow:0 9px 20px rgba(245,166,35,.34)}
+.btn.ghost{background:var(--card2);color:var(--text);border:1px solid var(--line);box-shadow:none}
+.btn.green{background:linear-gradient(140deg,#2ecc71,var(--green));box-shadow:0 9px 20px rgba(24,169,87,.3)}
+.btn.violet{background:linear-gradient(140deg,#9a7bff,#6540e8);box-shadow:0 9px 20px rgba(124,92,255,.3)}
+.btn.small{width:auto;padding:9px 15px;font-size:14px;min-height:40px;flex:none}
+.btn.danger-ghost{background:rgba(229,72,77,.1);color:var(--red);border:1px solid rgba(229,72,77,.3);box-shadow:none}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:12px 5px;text-align:center;box-shadow:var(--shadow)}
+.stat b{font-family:Sora,sans-serif;font-size:17px;display:block;white-space:nowrap}.stat span{font-size:11px;color:var(--muted);line-height:1.25;display:block;margin-top:2px}
+.earn-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.earn-tile{background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:left;color:var(--text);display:block;width:100%}
+.earn-tile b{display:block;font-size:15px;margin-top:9px}.earn-tile span{font-size:12.5px;color:var(--muted);line-height:1.35;display:block}
+.ic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;flex:none;color:#fff}
+.ic svg{width:24px;height:24px}
+.ic.blue{background:linear-gradient(140deg,#2aabee,#12669e)}.ic.violet{background:linear-gradient(140deg,#9a7bff,#6540e8)}
+.ic.gold{background:linear-gradient(140deg,var(--gold2),var(--gold));color:#5a3a00}.ic.green{background:linear-gradient(140deg,#2ecc71,#128a44)}
+.ic.pink{background:linear-gradient(140deg,#ff7ab6,#e83e8c)}.ic.teal{background:linear-gradient(140deg,#22d3c5,#0e9488)}
+.checkin{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0 13px}
+.day{background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:8px 2px;text-align:center;font-size:11px;color:var(--muted)}
+.day b{display:block;font-size:13px;color:var(--text)}.day.done{background:rgba(24,169,87,.14);border-color:rgba(24,169,87,.4)}
+.day.today{border-color:var(--gold);background:rgba(245,166,35,.14)}
+.ad-item,.task{display:flex;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.ad-item:last-child,.task:last-child{border-bottom:0;padding-bottom:2px}
+.info{flex:1;min-width:0}.info b{font-size:15.5px;display:block}.info span{font-size:13px;color:var(--muted);line-height:1.4;display:block}
+.pts{font-size:12.5px;font-weight:700;color:#c47f06;white-space:nowrap;text-align:right;margin-bottom:5px}
+@media(prefers-color-scheme:dark){.pts{color:var(--gold2)}}
+.switch{position:relative;width:52px;height:32px;flex:none}
+.switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+.switch i{position:absolute;inset:0;background:var(--line);border-radius:99px;transition:.2s}
+.switch i::after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.switch input:checked+i{background:var(--green)}.switch input:checked+i::after{left:23px}
+label.f{display:block;font-size:13.5px;font-weight:600;margin:13px 0 6px}
+input[type=text],input[type=number],input[type=url],select,textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card2);color:var(--text);font-size:15px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+input.invalid{border-color:var(--red)}input.valid{border-color:var(--green)}
+textarea{font-family:"Space Mono",monospace;font-size:12.5px;min-height:64px;resize:vertical}
+.hint{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:7px}.hint.err{color:var(--red)}.hint.ok{color:var(--green)}
+code{font-family:"Space Mono",monospace;font-size:12px;background:var(--card2);border:1px solid var(--line);padding:1px 6px;border-radius:6px;word-break:break-all}
+.method-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.method{background:var(--card2);border:1.5px solid var(--line);border-radius:15px;padding:10px 2px;text-align:center;color:var(--text);font-weight:700;font-size:13.5px}
+.method small{display:block;font-weight:500;font-size:10.5px;color:var(--muted)}
+.method.sel{border-color:var(--blue);background:rgba(34,158,217,.12);color:var(--blue2)}
+@media(prefers-color-scheme:dark){.method.sel{color:#6fcbf7}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:99px;padding:7px 13px;font-size:13px;font-weight:600;min-height:36px}
+.calc{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:13px 15px;margin-top:13px;font-size:14px}
+.calc div{display:flex;justify-content:space-between;padding:3px 0}.calc .total{border-top:1px dashed var(--line);margin-top:6px;padding-top:9px;font-weight:700;font-size:16px}
+.wd-prog{height:9px;background:var(--card2);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.wd-prog i{display:block;height:100%;background:linear-gradient(90deg,#2ecc71,var(--green));border-radius:99px;transition:width .5s}
+.steps{margin:0;padding:0;list-style:none;counter-reset:st}
+.steps li{counter-increment:st;position:relative;padding:0 0 14px 42px;font-size:14.5px;line-height:1.55}
+.steps li::before{content:counter(st);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:linear-gradient(140deg,#2aabee,var(--blue2));color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:14px;top:34px;bottom:2px;width:2px;background:var(--line)}
+.steps b{color:var(--blue2)}@media(prefers-color-scheme:dark){.steps b{color:#6fcbf7}}
+.steps a{color:var(--blue2);font-weight:600}
+details.card summary{cursor:pointer;font-weight:700;font-size:16px;list-style:none}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::after{content:"+";float:right;color:var(--muted);font-size:20px}
+details.card[open] summary::after{content:"–"}
+details.card .body{margin-top:12px}
+adsgram-task{display:block;--adsgram-task-font-size:15px}
+.ag-task-wrap{background:var(--card2);border:1px solid var(--line);border-radius:15px;padding:12px;margin-top:6px}
+.ag-reward{margin:0;font-size:13px;font-weight:700;color:#c47f06}
+.ag-btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 18px;border-radius:12px;background:linear-gradient(140deg,#2aabee,var(--blue2));color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+.ag-btn.claim{background:linear-gradient(140deg,var(--gold2),var(--gold));color:#5a3a00}
+.ag-btn.done{background:rgba(24,169,87,.15);color:var(--green);cursor:default}
+.wheel-wrap{display:grid;place-items:center;padding:8px 0 4px;position:relative}
+.pointer{width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:22px solid var(--red);position:relative;z-index:3;margin-bottom:-8px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+.wheel{width:min(290px,78vw);aspect-ratio:1;border-radius:50%;position:relative;border:10px solid var(--card);outline:3px solid var(--gold);box-shadow:var(--shadow);transition:transform 4.6s cubic-bezier(.12,.8,.08,1)}
+.wheel .seg{position:absolute;left:50%;top:50%;font-weight:700;font-size:16px;color:#fff;transform-origin:0 0;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.wheel .hub{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:700;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:2;text-align:center;line-height:1.15}
+.prog{height:7px;background:var(--card2);border:1px solid var(--line);border-radius:99px;margin-top:7px;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#2ecc71,var(--green));border-radius:99px;transition:width .4s}
+.done-tag{color:var(--green);font-weight:700;font-size:13.5px;white-space:nowrap}
+.ach-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.ach{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px 6px;text-align:center;opacity:.55}
+.ach.unlocked{opacity:1;border-color:rgba(245,166,35,.55);background:rgba(245,166,35,.1)}
+.ach .medal{width:40px;height:40px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--muted)}
+.ach.unlocked .medal{background:linear-gradient(140deg,var(--gold2),var(--gold));color:#5a3a00}
+.ach b{font-size:12px;display:block;line-height:1.3}.ach span{font-size:11px;color:var(--muted);display:block;line-height:1.3}
+.hist{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.hist:last-child{border-bottom:0}.hist span{color:var(--muted);font-size:12.5px;display:block}
+.hist b.plus{color:var(--green)}.hist b.minus{color:var(--red)}
+.empty{color:var(--muted);font-size:14px;text-align:center;padding:14px 0}
+.badge{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:99px;background:rgba(245,166,35,.18);color:#b97a08;white-space:nowrap}
+.badge.ok{background:rgba(24,169,87,.15);color:var(--green)}
+.badge.cancel{background:rgba(229,72,77,.13);color:var(--red)}
+.cancel-btn{background:none;color:var(--red);font-size:12.5px;font-weight:700;padding:4px 0;min-height:32px}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;z-index:50;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+nav button{flex:1;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:600;padding:6px 0 2px;border-radius:13px;min-height:52px;position:relative}
+nav button svg{width:23px;height:23px}nav button.active{color:var(--blue2)}
+@media(prefers-color-scheme:dark){nav button.active{color:#6fcbf7}}
+nav button.active::before{content:"";position:absolute;top:2px;width:26px;height:3px;border-radius:99px;background:var(--blue)}
+#toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 22px);transform:translate(-50%,20px);z-index:90;background:#10222f;color:#fff;padding:12px 18px;border-radius:15px;font-size:14.5px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;max-width:88vw;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;background:rgba(5,15,25,.72);z-index:80;display:none;place-items:center;padding:20px}
+.modal.open{display:grid}
+.modal-box{background:var(--card);border-radius:24px;padding:23px;width:100%;max-width:390px;text-align:center;animation:pop .25s ease;max-height:88dvh;overflow:auto}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-box h3{margin:0 0 6px;font-size:20px}.modal-box p{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 16px}
+.big-pts{font-family:Sora,sans-serif;font-size:36px;font-weight:800;color:var(--gold);margin:4px 0 10px}
+.quiz-opt{display:block;width:100%;text-align:left;background:var(--card2);border:1.5px solid var(--line);color:var(--text);border-radius:14px;padding:13px 15px;margin-bottom:9px;font-weight:600;font-size:15px}
+.quiz-opt.right{border-color:var(--green);background:rgba(24,169,87,.14)}
+.quiz-opt.wrong{border-color:var(--red);background:rgba(229,72,77,.12)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:85;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(620deg);opacity:.7}}
 </style>
 </head>
 <body>
 <div class="app">
+<header class="hero">
+  <div class="user-row">
+    <div class="avatar" id="avatar">B</div>
+    <div><h1 id="userName">Bondhu</h1><p id="userMeta">Telegram Mini App</p></div>
+    <div class="mode-pill"><span class="dot on" id="modeDot"></span><span id="modeTxt">Live Ads</span></div>
+  </div>
+  <div class="balance-card">
+    <div class="lbl"><span>Tomar Points Balance</span><span>1000 pts = 10 BDT</span></div>
+    <div class="balance"><span class="coin">P</span><span id="balance">0</span><small>points</small></div>
+    <div class="bdt-row"><span id="balanceBdt">≈ 0 BDT</span><span id="wdProgressTxt">Withdraw min 5000 pts</span></div>
+    <div class="level-bar"><i id="levelFill" style="width:0%"></i></div>
+    <div class="level-txt"><span id="levelTxt">Level 1</span><span id="levelNext"></span></div>
+  </div>
+</header>
+<main>
+<!-- HOME -->
+<section class="page active" id="page-home">
+  <div class="stats">
+    <div class="stat"><b id="stTotal">0</b><span>Total Earn</span></div>
+    <div class="stat"><b id="stAds">0</b><span>Ad Dekha (Total)</span></div>
+    <div class="stat"><b id="stWithdraw">0</b><span>Withdraw (BDT)</span></div>
+    <div class="stat"><b id="stStreak">0 din</b><span>Daily Streak</span></div>
+  </div>
 
-  <header class="hero">
-    <div class="user-row">
-      <div class="avatar" id="avatar">B</div>
-      <div>
-        <h1 id="userName">Bondhu</h1>
-        <p id="userMeta">Telegram Mini App</p>
-      </div>
-      <div class="mode-pill"><span class="dot on" id="modeDot"></span><span id="modeTxt">Live Ads</span></div>
+  <div class="card">
+    <div class="sec-head"><h2>Rewarded Ad Dekho, Points Nao</h2><span class="tag" id="adLimitTag">Ajke 0/20</span></div>
+    <p class="sub">Ad purota dekhle sathe sathe <b>+50 points</b>. Monetag + AdsGram — dui network-er ad-i cholbe.</p>
+    <button class="btn gold" id="btnRewarded">Ad Dekho — +50 Points</button>
+    <p class="hint" id="adStatus">Monetag Zone 12533103 + AdsGram 66829 / int-66830 / task-66831 — sob chalu.</p>
+  </div>
+
+  <div class="card">
+    <div class="sec-head"><h2>Daily Check-in</h2><span class="tag" id="streakTag">Streak 0 din</span></div>
+    <p class="sub" id="dailySub">Protidin check-in koro, por por din asle bonus barbe!</p>
+    <div class="checkin" id="checkinStrip"></div>
+    <button class="btn green" id="btnDaily">Check-in Kore Bonus Nao</button>
+  </div>
+
+  <div class="card">
+    <h2>Aro Earn Koro</h2>
+    <p class="sub">Prottek tay tap kore soja sei page-e jao:</p>
+    <div class="earn-grid">
+      <button class="earn-tile" data-go="spin"><span class="ic gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/></svg></span><b>Lucky Spin</b><span id="tileSpin">Dine 3 ta free spin, 200 pts porjonto</span></button>
+      <button class="earn-tile" data-go="tasks"><span class="ic green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 5l1 1 2-2M4 11l1 1 2-2M4 17l1 1 2-2"/></svg></span><b>Daily Task</b><span>Ad, spin, quiz, invite — onek task</span></button>
+      <button class="earn-tile" id="tileQuiz"><span class="ic violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.7.3-.9.8-.9 1.7"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></span><b>Daily Quiz</b><span id="tileQuizSub">Sothik uttore +40 points</span></button>
+      <button class="earn-tile" id="tileBox"><span class="ic pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8a3 3 0 1 1 3-3c0 2-3 3-3 3zm0 0a3 3 0 1 0-3-3c0 2 3 3 3 3z"/></svg></span><b>Lucky Box</b><span id="tileBoxSub">Dine 1 bar free, 150 pts porjonto</span></button>
     </div>
-    <div class="balance-card">
-      <div class="lbl"><span>Tomar Points Balance</span><span id="rateTxt">1000 pts = 10 BDT</span></div>
-      <div class="balance"><span class="coin">P</span><span id="balance">0</span><small>points</small></div>
-      <div class="level-bar"><i id="levelFill" style="width:0%"></i></div>
-      <div class="level-txt" id="levelTxt">Level 1</div>
+  </div>
+
+  <div class="card">
+    <div class="sec-head"><h2>Withdraw Progress</h2><span class="tag">Min 5000 pts = 50 BDT</span></div>
+    <p class="sub" id="wdHomeTxt" style="margin-bottom:2px"></p>
+    <div class="wd-prog"><i id="wdHomeBar" style="width:0%"></i></div>
+    <button class="btn ghost" data-go="more" style="margin-top:10px">Wallet-e Jao — bKash / Nagad / Rocket / USDT</button>
+  </div>
+</section>
+
+<!-- ADS -->
+<section class="page" id="page-ads">
+  <div class="card">
+    <h2>Monetag Ad Format Gulo</h2>
+    <p class="sub">Zone <b>12533103</b>-er sob format chalu: Rewarded Interstitial, Rewarded Popup ar In-App Interstitial (auto).</p>
+    <div class="ad-item">
+      <div class="ic gold"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+      <div class="info"><b>Rewarded Interstitial</b><span>Full-screen ad, sesh hole reward. <code>show_12533103()</code></span></div>
+      <div><div class="pts">+50 pts</div><button class="btn small" id="btnAdRewarded">Dekho</button></div>
     </div>
-  </header>
+    <div class="ad-item">
+      <div class="ic violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4L10 14M9 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-4"/></svg></div>
+      <div class="info"><b>Rewarded Popup</b><span>Popup offer, sesh/close hole reward. <code>show_12533103('pop')</code></span></div>
+      <div><div class="pts">+30 pts</div><button class="btn small" id="btnAdPop">Dekho</button></div>
+    </div>
+    <div class="ad-item">
+      <div class="ic green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+      <div class="info"><b>In-App Interstitial (Auto)</b><span>App khulle auto: 6 minute-e 2 ta ad, 30s gap, prothom ta 5s pore.</span></div>
+      <label class="switch"><input type="checkbox" id="inAppToggle"><i></i></label>
+    </div>
+  </div>
 
-  <main>
-    <!-- ============ HOME ============ -->
-    <section class="page active" id="page-home">
-      <div class="stats">
-        <div class="stat"><b id="stAds">0</b><span>Ajker Ad</span></div>
-        <div class="stat"><b id="stTotal">0</b><span>Total Earn</span></div>
-        <div class="stat"><b id="stStreak">0 din</b><span>Daily Streak</span></div>
-      </div>
+  <div class="card">
+    <h2>AdsGram Ad — 3ta Block</h2>
+    <p class="sub">Monetag-er pasapashi <b>AdsGram</b>-er 3ta format-i chalu: Reward, Interstitial ar Task.</p>
+    <div class="ad-item">
+      <div class="ic violet"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+      <div class="info"><b>AdsGram Rewarded</b><span id="adsgramRewardSub">Block ID: 66829 — purota dekhle +50 points.</span></div>
+      <div><div class="pts">+50 pts</div><button class="btn small" id="btnAdsGramReward">Dekho</button></div>
+    </div>
+    <div class="ad-item">
+      <div class="ic blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z" fill="currentColor" stroke="none"/></svg></div>
+      <div class="info"><b>AdsGram Interstitial</b><span id="adsgramIntSub">Block ID: int-66830 — ad dekhle/close korle +20 points.</span></div>
+      <div><div class="pts">+20 pts</div><button class="btn small" id="btnAdsGramInt">Dekho</button></div>
+    </div>
+    <div class="ad-item">
+      <div class="ic green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 5l1 1 2-2M4 11l1 1 2-2M4 17l1 1 2-2"/></svg></div>
+      <div class="info"><b>AdsGram Task</b><span id="adsgramTaskSub">Block ID: task-66831 — task complete kore Claim chaple +30 points.</span></div>
+      <div class="pts">+30 pts</div>
+    </div>
+    <div class="ag-task-wrap" id="adsgramTaskWrap"></div>
+    <p class="hint">Task box-e AdsGram-er task asbe. Task sesh kore <b>Claim</b> chaple +30 points. Task na thakle box faka thakte pare — tokhon Reward/Interstitial dekho.</p>
+  </div>
 
-      <div class="card">
-        <h2>Rewarded Ad Dekho, Points Nao</h2>
-        <p class="sub">Ad purota dekhle sathe sathe <b>+50 points</b> pabe. Dine sorbochcho 20 ta rewarded ad.</p>
-        <button class="btn gold" id="btnRewarded">Ad Dekho — +50 Points</button>
-        <p class="hint" id="adStatus">Zone 12533103: Rewarded + Popup + In-App (auto) — sob format chalu.</p>
-      </div>
+  <div class="card">
+    <h2>Ad Status</h2>
+    <p class="sub" id="sdkStatus">SDK load hoy nai.</p>
+    <p class="sub" id="adsgramStatus">AdsGram: Reward 66829 • Interstitial int-66830 • Task task-66831</p>
+    <button class="btn ghost" id="btnPreload">Monetag Ad Preload Koro (Fast Load-er Jonno)</button>
+  </div>
+</section>
 
-      <div class="card">
-        <h2>Daily Bonus</h2>
-        <p class="sub" id="dailySub">Protidin app khule bonus nao. Por por din asle bonus barbe!</p>
-        <button class="btn green" id="btnDaily">Daily Bonus Nao</button>
-      </div>
+<!-- SPIN -->
+<section class="page" id="page-spin">
+  <div class="card">
+    <div class="sec-head"><h2>Lucky Spin</h2><span class="tag" id="spinTag">Baki 3 ta</span></div>
+    <p class="sub">Protidin <b>3 ta free spin</b> — 200 points porjonto prize! Spin sesh hole ad dekhe aro spin nao.</p>
+    <div class="wheel-wrap"><div class="pointer"></div><div class="wheel" id="wheel"><div class="hub">SPIN</div></div></div>
+    <p class="hint" style="text-align:center" id="spinLeft">Ajke baki spin: 3 ta</p>
+    <button class="btn gold" id="btnSpin" style="margin-top:10px">Spin Koro</button>
+    <button class="btn ghost" id="btnSpinAd" style="margin-top:10px">Ad Dekhe +1 Spin Nao</button>
+  </div>
+  <div class="card">
+    <h2>Lucky Box</h2>
+    <p class="sub" id="boxSub">Dine 1 bar free box khulo — 20 theke 150 points porjonto surprise!</p>
+    <button class="btn violet" id="btnBox">Lucky Box Khulo</button>
+    <button class="btn ghost" id="btnBoxAd" style="margin-top:10px">Ad Dekhe Aro 1 Ta Box Khulo</button>
+  </div>
+</section>
 
-      <div class="card">
-        <h2>Quick Earn</h2>
-        <p class="sub">Aro points kamano r shortcut:</p>
-        <div class="row">
-          <button class="btn ghost" data-go="spin">Spin Koro</button>
-          <button class="btn ghost" data-go="tasks">Task Koro</button>
-          <button class="btn ghost" data-go="ads">Sob Ad</button>
-        </div>
-      </div>
-    </section>
+<!-- TASKS -->
+<section class="page" id="page-tasks">
+  <div class="card">
+    <div class="sec-head"><h2>Daily Task</h2><span class="tag" id="taskCountTag"></span></div>
+    <p class="sub">Protidin notun task — complete kore Claim chap dao, points sathe sathe balance-e.</p>
+    <div id="taskList"></div>
+  </div>
+  <div class="card">
+    <h2>Quiz + Lucky Box</h2>
+    <p class="sub">Matha khatiye points kamao, ar vaggo porikkha koro:</p>
+    <div class="row">
+      <button class="btn violet" id="btnQuiz">Daily Quiz +40</button>
+      <button class="btn gold" id="btnBox2">Lucky Box</button>
+    </div>
+    <p class="hint" id="quizHint"></p>
+  </div>
+  <div class="card">
+    <h2>Bondhu Invite Koro (Referral)</h2>
+    <p class="sub">Nijer referral link copy kore bondhuder pathao. Share korlei task theke <b>+300 points</b> (ekbar).</p>
+    <label class="f" for="refLink">Tomar Referral Link</label>
+    <input type="text" id="refLink" readonly>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="btnCopyRef">Link Copy Koro</button>
+      <button class="btn ghost" id="btnShareRef">Telegram-e Share</button>
+    </div>
+    <p class="hint" id="refHint"></p>
+  </div>
+  <div class="card">
+    <h2>Level Reward</h2>
+    <p class="sub">Level barlei bonus! Proti 1000 points earn-e 1 level. Level reward ekbar kore claim kora jabe.</p>
+    <div id="levelList"></div>
+  </div>
+  <div class="card">
+    <div class="sec-head"><h2>Achievement</h2><span class="tag" id="achTag"></span></div>
+    <p class="sub">Badge unlock korte thako — sob gulo pawa mane tumi pro user!</p>
+    <div class="ach-grid" id="achGrid"></div>
+  </div>
+</section>
 
-    <!-- ============ ADS ============ -->
-    <section class="page" id="page-ads">
-      <div class="card">
-        <h2>Monetag Ad Format Gulo</h2>
-        <p class="sub">Zone <b>12533103</b>-er sob format chalu ache: Rewarded Interstitial, Rewarded Popup ar In-App Interstitial (auto).</p>
+<!-- WALLET / MORE -->
+<section class="page" id="page-more">
+  <div class="card">
+    <div class="sec-head"><h2>Withdraw Request</h2><span class="tag">100 pts = 1 BDT</span></div>
+    <p class="sub">Minimum <b>5000 points = 50 BDT</b>. Request dile points balance theke kete <b>Pending</b> thakbe, admin manually taka pathiye dibe. Vul hole Pending request <b>cancel</b> korlei points ferot pabe.</p>
+    <div class="calc" style="margin-top:0">
+      <div><span>Tomar balance</span><b id="wdBalance">0 pts</b></div>
+      <div><span>Takar hisabe</span><b id="wdBalanceBdt">0 BDT</b></div>
+      <div><span>Withdraw korte parba</span><b id="wdCan">Na — aro lagbe</b></div>
+    </div>
+    <div class="wd-prog"><i id="wdBar" style="width:0%"></i></div>
+    <p class="hint" id="wdBarTxt"></p>
 
-        <div class="ad-item">
-          <div class="ic gold"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
-          <div class="info"><b>Rewarded Interstitial</b><span>Full-screen ad, sesh hole reward. <code>show_12533103()</code></span></div>
-          <div><div class="pts">+50 pts</div><button class="btn small" id="btnAdRewarded">Dekho</button></div>
-        </div>
+    <label class="f">Payment Method Bachai Koro</label>
+    <div class="method-grid" id="methodGrid">
+      <button class="method sel" data-method="bKash">bKash<small>Personal</small></button>
+      <button class="method" data-method="Nagad">Nagad<small>Personal</small></button>
+      <button class="method" data-method="Rocket">Rocket<small>Personal</small></button>
+      <button class="method" data-method="USDT (TRC20)">USDT<small>TRC20</small></button>
+    </div>
 
-        <div class="ad-item">
-          <div class="ic violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4L10 14M9 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-4"/></svg></div>
-          <div class="info"><b>Rewarded Popup</b><span>Popup offer, sesh/close hole reward. <code>show_12533103('pop')</code></span></div>
-          <div><div class="pts">+30 pts</div><button class="btn small" id="btnAdPop">Dekho</button></div>
-        </div>
+    <label class="f" for="wdNumber" id="wdNumberLabel">bKash Number (11 digit)</label>
+    <input type="text" id="wdNumber" placeholder="01XXXXXXXXX" autocomplete="off" inputmode="tel">
+    <p class="hint" id="wdNumberHint">01 diye shuru, mot 11 digit-er personal number dao.</p>
 
-        <div class="ad-item">
-          <div class="ic green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
-          <div class="info"><b>In-App Interstitial (Auto)</b><span>App khulle auto chalu: 6 minute-e 2 ta ad, 30s gap, prothom ta 5s pore. <code>show_12533103({type:'inApp',...})</code></span></div>
-          <label class="switch"><input type="checkbox" id="inAppToggle"><i></i></label>
-        </div>
-      </div>
+    <label class="f" for="wdAmount">Koto Points Tulba?</label>
+    <input type="number" id="wdAmount" placeholder="5000" min="5000" step="500" inputmode="numeric">
+    <div class="chips">
+      <button class="chip" data-amt="5000">5000 pts = 50 BDT</button>
+      <button class="chip" data-amt="10000">10000 = 100 BDT</button>
+      <button class="chip" data-amt="20000">20000 = 200 BDT</button>
+      <button class="chip" id="chipMax">Sob Points</button>
+    </div>
 
-      <div class="card">
-        <h2>Ad Status</h2>
-        <p class="sub" id="sdkStatus">SDK load hoy nai.</p>
-        <button class="btn ghost" id="btnPreload">Ad Preload Koro (Fast Load-er Jonno)</button>
-      </div>
-    </section>
+    <div class="calc">
+      <div><span>Withdraw points</span><b id="calcPts">0 pts</b></div>
+      <div><span>Rate</span><b>100 pts = 1 BDT</b></div>
+      <div class="total"><span>Tumi pabe</span><b id="calcBdt">0 BDT</b></div>
+    </div>
+    <p class="hint err" id="wdError"></p>
+    <button class="btn green" id="btnWithdraw" style="margin-top:10px">Withdraw Request Pathao</button>
+  </div>
 
-    <!-- ============ SPIN ============ -->
-    <section class="page" id="page-spin">
-      <div class="card">
-        <h2>Lucky Spin</h2>
-        <p class="sub">Protidin <b>3 ta free spin</b>. Spin sesh hole ad dekhe aro 1 ta spin nao.</p>
-        <div class="wheel-wrap">
-          <div class="pointer"></div>
-          <div class="wheel" id="wheel"><div class="hub">SPIN<br>★</div></div>
-        </div>
-        <p class="hint" style="text-align:center" id="spinLeft">Ajke baki spin: 3 ta</p>
-        <button class="btn gold" id="btnSpin" style="margin-top:10px">Spin Koro</button>
-        <button class="btn ghost" id="btnSpinAd" style="margin-top:10px">Ad Dekhe +1 Spin Nao</button>
-      </div>
-    </section>
+  <div class="card">
+    <div class="sec-head"><h2>Withdraw History</h2><span class="tag" id="wdHistTag"></span></div>
+    <p class="sub">Pending request cancel korle points sathe sathe balance-e ferot asbe.</p>
+    <div id="wdList"></div>
+  </div>
 
-    <!-- ============ TASKS ============ -->
-    <section class="page" id="page-tasks">
-      <div class="card">
-        <h2>Task Kore Points Kamao</h2>
-        <p class="sub">Task complete kore Claim chap dao, points balance-e jog hobe.</p>
-        <div id="taskList"></div>
-      </div>
-    </section>
+  <div class="card" id="settingsCard">
+    <h2>Settings — Monetag + AdsGram</h2>
+    <p class="sub">Dui network-i ekhane setup hobe. Default: Monetag Zone <b>12533103</b>, AdsGram <b>66829 / int-66830 / task-66831</b>. Script tag paste korleo ID nijei ber kore nibe.</p>
+    <label class="f" for="zoneInput">Monetag Zone ID / Script Tag</label>
+    <textarea id="zoneInput" placeholder="12533103"></textarea>
+    <label class="f" for="channelInput">Tomar Telegram Channel / Bot Link (Task + Referral-er jonno)</label>
+    <input type="url" id="channelInput" placeholder="https://t.me/tomarchannel">
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="btnSaveZone">Save + Ad Load Koro</button>
+      <button class="btn ghost" id="btnClearZone">Zone Muche Dao</button>
+    </div>
+    <p class="hint" id="zoneHint"></p>
+    <label class="f" for="adsgramRewardInput">AdsGram Reward Block ID (+50)</label>
+    <input type="text" id="adsgramRewardInput" placeholder="66829" autocomplete="off">
+    <label class="f" for="adsgramIntInput">AdsGram Interstitial Block ID (+20)</label>
+    <input type="text" id="adsgramIntInput" placeholder="int-66830" autocomplete="off">
+    <label class="f" for="adsgramTaskInput">AdsGram Task Block ID (+30)</label>
+    <input type="text" id="adsgramTaskInput" placeholder="task-66831" autocomplete="off">
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="btnSaveAdsGram">AdsGram ID Save Koro</button>
+      <button class="btn ghost" id="btnResetAdsGram">Default ID Bosao</button>
+    </div>
+    <p class="hint" id="adsgramHint"></p>
+    <label class="f">Tomar SDK Code (auto banano)</label>
+    <textarea id="sdkCode" readonly style="min-height:150px"></textarea>
+    <button class="btn ghost" id="btnCopyCode" style="margin-top:10px">Code Copy Koro</button>
+  </div>
 
-    <!-- ============ MORE: WALLET / SETTINGS / GUIDE ============ -->
-    <section class="page" id="page-more">
-      <div class="card">
-        <h2>Withdraw Request</h2>
-        <p class="sub">Minimum <b>5000 points (50 BDT)</b>. Request dile admin manually taka pathiye dibe — tai number ta thik kore dao.</p>
-        <label class="f" for="wdMethod">Payment Method</label>
-        <select id="wdMethod">
-          <option>bKash</option><option>Nagad</option><option>Rocket</option><option>USDT (TRC20)</option>
-        </select>
-        <label class="f" for="wdNumber">Number / Wallet Address</label>
-        <input type="text" id="wdNumber" placeholder="01XXXXXXXXX" autocomplete="off">
-        <label class="f" for="wdAmount">Koto Points Tulba?</label>
-        <input type="number" id="wdAmount" placeholder="5000" min="5000" step="500">
-        <p class="hint" id="wdHint"></p>
-        <button class="btn" id="btnWithdraw" style="margin-top:12px">Withdraw Request Pathao</button>
-        <div id="wdList" style="margin-top:8px"></div>
-      </div>
+  <details class="card"><summary>Guide 1 — Monetag Zone Banano</summary><div class="body">
+    <ol class="steps">
+      <li><a href="https://monetag.com" target="_blank" rel="noopener">monetag.com</a>-e publisher account khulo (free).</li>
+      <li>Dashboard-e <b>Add Site / App</b> theke <b>Telegram Mini App</b> select kore bot username dao.</li>
+      <li>Notun <b>Ad Zone</b> banao, 3 format-i <b>Activate</b> koro: Rewarded Interstitial, Rewarded Popup, In-App Interstitial.</li>
+      <li>Script tag-er <b>data-zone</b> number tai Zone ID — Settings-e bosiye Save chap dao.</li>
+    </ol></div>
+  </details>
+  <details class="card"><summary>Guide 2 — AdsGram 3ta Block</summary><div class="body">
+    <ol class="steps">
+      <li><b>Reward</b> <code>66829</code> — purota dekhle <b>+50</b>.</li>
+      <li><b>Interstitial</b> <code>int-66830</code> — dekhle/close korle <b>+20</b>.</li>
+      <li><b>Task</b> <code>task-66831</code> — task complete + Claim-e <b>+30</b>.</li>
+      <li>Notun block: <a href="https://partner.adsgram.ai" target="_blank" rel="noopener">partner.adsgram.ai</a> theke baniye ID Settings-e bosao.</li>
+    </ol></div>
+  </details>
+  <details class="card"><summary>Guide 3 — BotFather-e Mini App Bosano</summary><div class="body">
+    <ol class="steps">
+      <li>Page ta HTTPS hosting-e rakho (GitHub Pages / Netlify / Vercel — free).</li>
+      <li>Telegram-e <b>@BotFather</b>-e <code>/newbot</code>, tarpor <code>/newapp</code> dao.</li>
+      <li><b>Web App URL</b>-e hosting-er HTTPS link bosao.</li>
+      <li><code>/setmenubutton</code> diye menu button-eo eki URL bosate paro.</li>
+      <li>Bot khule app launch kore ad test koro.</li>
+    </ol></div>
+  </details>
 
-      <div class="card" id="settingsCard">
-        <h2>Settings — Monetag Zone ID</h2>
-        <p class="sub">Monetag dashboard theke Telegram Mini App-er zone baniye ID ta ekhane bosao. Puro script tag paste korleo hobe, ID nijei ber kore nibe.</p>
-        <label class="f" for="zoneInput">Zone ID / Script Tag</label>
-        <textarea id="zoneInput" placeholder='Jemon: 12533103  ba  <script src="//libtl.com/sdk.js" data-zone="12533103" data-sdk="show_12533103"></script>'></textarea>
-        <label class="f" for="channelInput">Tomar Telegram Channel Link (Task-er jonno)</label>
-        <input type="url" id="channelInput" placeholder="https://t.me/tomarchannel">
-        <div class="row" style="margin-top:14px">
-          <button class="btn" id="btnSaveZone">Save + Ad Load Koro</button>
-          <button class="btn ghost" id="btnClearZone">Zone Muche Dao</button>
-        </div>
-        <p class="hint" id="zoneHint"></p>
-        <label class="f">Tomar SDK Code (auto banano)</label>
-        <textarea id="sdkCode" readonly style="min-height:150px"></textarea>
-        <button class="btn ghost" id="btnCopyCode" style="margin-top:10px">Code Copy Koro</button>
-      </div>
-
-      <div class="card">
-        <h2>Guide 1 — Monetag Zone Banano</h2>
-        <p class="sub">Real ad chalate hole age Monetag-e zone banate hobe:</p>
-        <ol class="steps">
-          <li><a href="https://monetag.com" target="_blank" rel="noopener">monetag.com</a> -e giye publisher account khulo (free).</li>
-          <li>Dashboard-e <b>Add Site / App</b> theke <b>Telegram Mini App</b> select koro, bot-er username dao.</li>
-          <li>Notun <b>Ad Zone</b> banao — format hisebe Rewarded Interstitial rakho.</li>
-          <li>Monetag ekta script tag dibe, jemon <code>&lt;script src="//libtl.com/sdk.js" data-zone="12533103" data-sdk="show_12533103"&gt;</code> — er <b>data-zone</b> number tai tomar Zone ID.</li>
-          <li>Sei ID (ba puro tag) uporer Settings box-e paste kore <b>Save</b> chap dao. Bas, real ad chalu!</li>
-        </ol>
-      </div>
-
-      <div class="card">
-        <h2>Guide 2 — BotFather-e Mini App Bosano</h2>
-        <p class="sub">Telegram-e app ta khulte hole bot-er sathe URL jure dite hobe:</p>
-        <ol class="steps">
-          <li>Age ei page ta ekta <b>HTTPS hosting</b>-e rakho (GitHub Pages, Netlify ba Vercel — free). Sei page-er link tai hobe Mini App URL.</li>
-          <li>Telegram-e <b>@BotFather</b> khulo, bot na thakle <code>/newbot</code> diye banao.</li>
-          <li><code>/newapp</code> command dao, tomar bot select koro, app-er nam + chhobi dao.</li>
-          <li>BotFather jokhon <b>Web App URL</b> chaibe, hosting-er HTTPS link ta bosiye dao.</li>
-          <li>Chaile <code>/setmenubutton</code> diye bot-er menu button-eo eki URL bosate paro — user button chaplei app khulbe.</li>
-          <li>Bot khule app launch kore test koro: nam/ID dekhabe, ad button chaple Monetag ad asbe.</li>
-        </ol>
-        <p class="hint">Mone rekho: Zone ID na bosale ad cholbe na — points, spin, task cholbe, kintu ad theke points ba income hobe na.</p>
-      </div>
-
-      <div class="card">
-        <h2>Points History</h2>
-        <div id="histList"></div>
-        <button class="btn ghost" id="btnReset" style="margin-top:12px">Sob Data Reset Koro</button>
-      </div>
-    </section>
-  </main>
+  <div class="card">
+    <h2>Points History</h2>
+    <div id="histList"></div>
+    <button class="btn danger-ghost" id="btnReset" style="margin-top:12px">Sob Data Reset Koro</button>
+  </div>
+</section>
+</main>
 </div>
 
 <nav id="bottomNav">
@@ -372,544 +449,802 @@
   <button data-page="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 5l1 1 2-2M4 11l1 1 2-2M4 17l1 1 2-2"/></svg>Tasks</button>
   <button data-page="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg>Wallet</button>
 </nav>
-
 <div id="toast"></div>
 
-<div class="modal" id="rewardModal">
-  <div class="modal-box">
-    <h3 id="rewardTitle">Obhinondon!</h3>
-    <div class="big-pts" id="rewardPts">+50</div>
-    <p id="rewardMsg">Points balance-e jog hoye geche.</p>
-    <button class="btn gold" id="btnRewardOk">Thik Ache</button>
-  </div>
-</div>
+<div class="modal" id="rewardModal"><div class="modal-box">
+  <h3 id="rewardTitle">Obhinondon!</h3>
+  <div class="big-pts" id="rewardPts">+50</div>
+  <p id="rewardMsg">Points balance-e jog hoye geche.</p>
+  <button class="btn gold" id="btnRewardOk">Thik Ache</button>
+</div></div>
 
+<div class="modal" id="quizModal"><div class="modal-box" style="text-align:left">
+  <h3 style="text-align:center">Daily Quiz</h3>
+  <p id="quizQ" style="color:var(--text);font-size:16px;font-weight:600;text-align:center"></p>
+  <div id="quizOpts"></div>
+  <p class="hint" id="quizMsg" style="text-align:center"></p>
+  <button class="btn ghost" id="btnQuizClose">Bondho Koro</button>
+</div></div>
+
+<div class="modal" id="confirmModal"><div class="modal-box">
+  <h3 id="confirmTitle">Confirm Koro</h3>
+  <p id="confirmMsg"></p>
+  <div class="row">
+    <button class="btn ghost" id="btnConfirmNo">Na, Thak</button>
+    <button class="btn green" id="btnConfirmYes">Haa, Confirm</button>
+  </div>
+</div></div>
 <script>
 (function(){
-  "use strict";
-  var $ = function(id){ return document.getElementById(id); };
-  var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var tg=(window.Telegram&&window.Telegram.WebApp)?window.Telegram.WebApp:null;
+var tgUser=null;
+if(tg){try{tg.ready();tg.expand()}catch(e){}
+  if(tg.initDataUnsafe&&tg.initDataUnsafe.user)tgUser=tg.initDataUnsafe.user;
+  var tp=tg.themeParams||{},root=document.documentElement.style;
+  if(tp.bg_color)root.setProperty("--bg",tp.bg_color);
+  if(tp.secondary_bg_color)root.setProperty("--card",tp.secondary_bg_color);
+  if(tp.text_color)root.setProperty("--text",tp.text_color);
+  if(tp.hint_color)root.setProperty("--muted",tp.hint_color);
+  if(tp.button_color)root.setProperty("--blue",tp.button_color);}
+var userId=tgUser?String(tgUser.id):"guest";
+var userName=tgUser?((tgUser.first_name||"")+(tgUser.last_name?" "+tgUser.last_name:"")).trim():"Bondhu";
+$("userName").textContent=userName||"Bondhu";
+$("userMeta").textContent=tgUser?("@"+(tgUser.username||"username nai")+"  •  ID: "+tgUser.id):"Telegram-e khulle tomar nam/ID dekhabe";
+if(tgUser&&tgUser.photo_url)$("avatar").innerHTML='<img src="'+tgUser.photo_url+'" alt="">';
+else $("avatar").textContent=(userName||"B").charAt(0).toUpperCase();
+function haptic(t){try{if(tg&&tg.HapticFeedback)tg.HapticFeedback.notificationOccurred(t||"success")}catch(e){}}
 
-  /* ---------- Telegram init ---------- */
-  var tgUser = null;
-  if (tg) {
-    try { tg.ready(); tg.expand(); } catch(e){}
-    if (tg.initDataUnsafe && tg.initDataUnsafe.user) tgUser = tg.initDataUnsafe.user;
-    var tp = tg.themeParams || {};
-    var root = document.documentElement.style;
-    if (tp.bg_color) root.setProperty("--bg", tp.bg_color);
-    if (tp.secondary_bg_color) root.setProperty("--card", tp.secondary_bg_color);
-    if (tp.text_color) root.setProperty("--text", tp.text_color);
-    if (tp.hint_color) root.setProperty("--muted", tp.hint_color);
-    if (tp.button_color) root.setProperty("--blue", tp.button_color);
-  }
-  var userId = tgUser ? String(tgUser.id) : "guest";
-  var userName = tgUser ? ((tgUser.first_name||"") + (tgUser.last_name ? " "+tgUser.last_name : "")).trim() : "Bondhu";
-  $("userName").textContent = userName || "Bondhu";
-  $("userMeta").textContent = tgUser
-    ? ("@" + (tgUser.username || "username nai") + "  •  ID: " + tgUser.id)
-    : "Telegram-e khulle tomar nam/ID dekhabe";
-  if (tgUser && tgUser.photo_url) {
-    $("avatar").innerHTML = '<img src="'+tgUser.photo_url+'" alt="">';
-  } else {
-    $("avatar").textContent = (userName || "B").charAt(0).toUpperCase();
-  }
-  function haptic(type){
-    try { if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred(type || "success"); } catch(e){}
-  }
+var KEY="bondhu_tma_monetag_v1";
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function offsetStr(days){var d=new Date();d.setDate(d.getDate()+days);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+var DEFAULT_ZONE="12533103";
+var DEFAULT_ADSGRAM={reward:"66829",int:"int-66830",task:"task-66831"};
+var def={balance:0,totalEarned:0,adsToday:0,adsDate:"",lastDaily:"",streak:0,spinsLeft:3,spinDate:"",spinsToday:0,
+ claimed:{},withdraws:[],history:[],zoneId:DEFAULT_ZONE,adsgramBlockId:"",adsgramRewardId:DEFAULT_ADSGRAM.reward,
+ adsgramIntId:DEFAULT_ADSGRAM.int,adsgramTaskId:DEFAULT_ADSGRAM.task,channel:"",inAppOn:true,inAppSetV2:false,
+ totalAds:0,totalSpins:0,totalWithdrawnPts:0,quizDate:"",boxDate:"",levelClaimed:{},checkins:[]};
+var raw={};try{raw=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){raw={}}
+var S=Object.assign({},def,raw);
+if(!raw.adsgramRewardId&&raw.adsgramBlockId)S.adsgramRewardId=raw.adsgramBlockId;
+if(!S.zoneId)S.zoneId=DEFAULT_ZONE;
+if(!S.inAppSetV2){S.inAppOn=true;S.inAppSetV2=true}
+if(!Array.isArray(S.checkins))S.checkins=[];
+if(!S.levelClaimed||typeof S.levelClaimed!=="object")S.levelClaimed={};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var today=todayStr();
+if(S.adsDate!==today){S.adsDate=today;S.adsToday=0;S.spinsToday=0}
+if(S.spinDate!==today){S.spinDate=today;S.spinsLeft=3}
+save();
 
-  /* ---------- State (localStorage) ---------- */
-  var KEY = "bondhu_tma_monetag_v1";
-  var todayStr = function(){ var d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); };
-  var DEFAULT_ZONE = "12533103";
-  var def = { balance:0, totalEarned:0, adsToday:0, adsDate:"", lastDaily:"", streak:0,
-    spinsLeft:3, spinDate:"", spinsToday:0, claimed:{}, withdraws:[], history:[],
-    zoneId:DEFAULT_ZONE, channel:"", inAppOn:true, inAppSetV2:false };
-  var S;
-  try { S = Object.assign({}, def, JSON.parse(localStorage.getItem(KEY) || "{}")); }
-  catch(e){ S = Object.assign({}, def); }
-  if (!S.zoneId) S.zoneId = DEFAULT_ZONE;
-  if (!S.inAppSetV2) { S.inAppOn = true; S.inAppSetV2 = true; }
-  function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+var REWARD={rewarded:50,popup:30,adsgram:50,adsgramInt:20,adsgramTask:30};
+var DAILY_AD_LIMIT=20,WD_MIN=5000;
+function fmt(n){return Number(n||0).toLocaleString("en-IN")}
+function bdt(pts){return Math.floor(pts/100)}
+function levelOf(){return Math.floor(S.totalEarned/1000)+1}
+var toastTimer;
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},3400)}
+function confetti(){
+  var box=document.createElement("div");box.className="confetti";
+  var colors=["#229ed9","#f5a623","#1faa59","#7c5cff","#ff7ab6"];
+  for(var i=0;i<36;i++){var p=document.createElement("i");
+    p.style.left=(Math.random()*100)+"vw";p.style.background=colors[i%colors.length];
+    p.style.animationDelay=(Math.random()*0.35)+"s";p.style.transform="rotate("+(Math.random()*360)+"deg)";
+    box.appendChild(p)}
+  document.body.appendChild(box);setTimeout(function(){box.remove()},2300);
+}
+function addPoints(n,label,silent){
+  S.balance+=n;if(n>0)S.totalEarned+=n;
+  S.history.unshift({label:label,pts:n,at:Date.now()});S.history=S.history.slice(0,50);
+  save();render();
+  if(!silent&&n>0)showReward(n,label);
+}
+function showReward(n,label){
+  $("rewardTitle").textContent="Obhinondon, "+(userName.split(" ")[0]||"Bondhu")+"!";
+  $("rewardPts").textContent="+"+fmt(n)+" points";
+  $("rewardMsg").textContent=label+" — points balance-e jog hoye geche. Balance: "+fmt(S.balance)+" pts (≈ "+fmt(bdt(S.balance))+" BDT)";
+  $("rewardModal").classList.add("open");haptic("success");confetti();
+}
+$("btnRewardOk").onclick=function(){$("rewardModal").classList.remove("open")};
+var confirmCb=null;
+function askConfirm(title,msg,cb){
+  $("confirmTitle").textContent=title;$("confirmMsg").innerHTML=msg;confirmCb=cb;
+  $("confirmModal").classList.add("open");
+}
+$("btnConfirmNo").onclick=function(){$("confirmModal").classList.remove("open");confirmCb=null};
+$("btnConfirmYes").onclick=function(){$("confirmModal").classList.remove("open");var cb=confirmCb;confirmCb=null;if(cb)cb()};
 
-  var today = todayStr();
-  if (S.adsDate !== today) { S.adsDate = today; S.adsToday = 0; S.spinsToday = 0; }
-  if (S.spinDate !== today) { S.spinDate = today; S.spinsLeft = 3; }
-  save();
-
-  var REWARD = { rewarded:50, popup:30 };
-  var DAILY_AD_LIMIT = 20;
-
-  function fmt(n){ return Number(n||0).toLocaleString("en-IN"); }
-  var toastTimer;
-  function toast(msg){
-    var t = $("toast"); t.textContent = msg; t.classList.add("show");
-    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3200);
+/* ---------- Render ---------- */
+function dailyBonusFor(streak){return 100+Math.min(Math.max(streak-1,0),10)*10}
+function upcomingStreak(){return S.lastDaily===offsetStr(-1)?S.streak+1:1}
+function render(){
+  $("balance").textContent=fmt(S.balance);
+  $("balanceBdt").textContent="≈ "+fmt(bdt(S.balance))+" BDT";
+  var pct=Math.min(100,Math.round(S.balance/WD_MIN*100));
+  $("wdProgressTxt").textContent=S.balance>=WD_MIN?"Withdraw korte parba!":"Withdraw: "+pct+"% hoyeche";
+  var lvl=levelOf(),inLevel=S.totalEarned%1000;
+  $("levelFill").style.width=(inLevel/10)+"%";
+  $("levelTxt").textContent="Level "+lvl;
+  $("levelNext").textContent="Next level: aro "+fmt(1000-inLevel)+" pts";
+  $("stTotal").textContent=fmt(S.totalEarned);
+  $("stAds").textContent=fmt(S.totalAds);
+  $("stWithdraw").textContent=fmt(bdt(S.totalWithdrawnPts));
+  $("stStreak").textContent=S.streak+" din";
+  $("adLimitTag").textContent="Ajke "+S.adsToday+"/"+DAILY_AD_LIMIT+" ad";
+  $("streakTag").textContent="Streak "+S.streak+" din";
+  var claimed=S.lastDaily===todayStr();
+  var nextBonus=dailyBonusFor(upcomingStreak());
+  $("btnDaily").disabled=claimed;
+  $("btnDaily").textContent=claimed?"Ajker Check-in Hoye Geche ✓":("Check-in Kore +"+nextBonus+" Points Nao");
+  $("dailySub").textContent=claimed
+    ?"Kalke abar eso — streak dhore rakhle bonus barbe. Ekhon streak: "+S.streak+" din."
+    :"Protidin check-in koro. Day 1: +100, proti din +10 kore bere sorbochcho +200!";
+  renderCheckin(claimed);
+  $("spinTag").textContent="Baki "+S.spinsLeft+" ta";
+  $("spinLeft").textContent="Ajke baki spin: "+S.spinsLeft+" ta  •  Total spin: "+fmt(S.totalSpins)+" bar";
+  $("btnSpin").disabled=S.spinsLeft<=0;
+  $("btnSpin").textContent=S.spinsLeft>0?"Spin Koro":"Spin Sesh — Ad Dekhe Spin Nao";
+  $("tileSpin").textContent="Ajke baki "+S.spinsLeft+" ta free spin";
+  var quizDone=S.quizDate===todayStr(),boxDone=S.boxDate===todayStr();
+  $("tileQuizSub").textContent=quizDone?"Ajker quiz sesh ✓ Kalke abar":"Sothik uttore +40 points";
+  $("tileBoxSub").textContent=boxDone?"Free box sesh — ad dekhe aro khulo":"Dine 1 bar free, 150 pts porjonto";
+  $("quizHint").textContent=quizDone?"Ajker quiz complete ✓. Kalke notun prosno asbe.":"Quiz-e sothik uttor dile +40 points, dine 1 bar.";
+  $("boxSub").textContent=boxDone?"Ajker free box khola sesh. Ad dekhe aro 1 ta box khulte parba!":"Dine 1 bar free box khulo — 20 theke 150 points porjonto surprise!";
+  $("btnBox").disabled=boxDone;
+  $("btnBox").textContent=boxDone?"Free Box Sesh ✓":"Lucky Box Khulo (Free)";
+  $("btnBox2").textContent=boxDone?"Lucky Box (Ad Lagbe)":"Lucky Box (Free)";
+  $("wdHomeTxt").textContent=S.balance>=WD_MIN
+    ?"Balance "+fmt(S.balance)+" pts — ekhon-i withdraw request dite parba!"
+    :"Balance "+fmt(S.balance)+" / "+fmt(WD_MIN)+" pts — aro "+fmt(WD_MIN-S.balance)+" pts lagbe ("+fmt(bdt(WD_MIN-S.balance))+" BDT).";
+  $("wdHomeBar").style.width=pct+"%";
+  renderTasks();renderLevels();renderAchievements();renderWithdraws();renderHistory();renderMode();wdUpdate();renderRef();
+}
+function renderCheckin(claimedToday){
+  var strip=$("checkinStrip");strip.innerHTML="";
+  var base=claimedToday?S.streak:upcomingStreak();
+  var start=Math.max(1,base-3);
+  for(var i=0;i<7;i++){
+    var dayNum=start+i;
+    var d=document.createElement("div");
+    var isDone=claimedToday?dayNum<=S.streak:dayNum<S.streak&&S.lastDaily===offsetStr(-1);
+    var isToday=!claimedToday&&dayNum===base;
+    d.className="day"+(isDone||(claimedToday&&dayNum===S.streak)?" done":"")+(isToday?" today":"");
+    d.innerHTML="Day "+dayNum+"<b>+"+dailyBonusFor(dayNum)+"</b>"+(isDone||(claimedToday&&dayNum===S.streak)?"✓":(isToday?"Ajke":""));
+    strip.appendChild(d);
   }
-  function addPoints(n, label, silent){
-    S.balance += n; if (n > 0) S.totalEarned += n;
-    S.history.unshift({ label:label, pts:n, at:Date.now() });
-    S.history = S.history.slice(0, 40);
-    save(); render();
-    if (!silent && n > 0) showReward(n, label);
-  }
-  function showReward(n, label){
-    $("rewardTitle").textContent = "Obhinondon, " + (userName.split(" ")[0] || "Bondhu") + "!";
-    $("rewardPts").textContent = "+" + fmt(n) + " points";
-    $("rewardMsg").textContent = label + " — points balance-e jog hoye geche.";
-    $("rewardModal").classList.add("open");
-    haptic("success");
-  }
-  $("btnRewardOk").onclick = function(){ $("rewardModal").classList.remove("open"); };
-
-  /* ---------- Render ---------- */
-  function render(){
-    $("balance").textContent = fmt(S.balance);
-    $("stAds").textContent = S.adsToday + "/" + DAILY_AD_LIMIT;
-    $("stTotal").textContent = fmt(S.totalEarned);
-    $("stStreak").textContent = S.streak + " din";
-    var level = Math.floor(S.totalEarned / 1000) + 1;
-    var inLevel = S.totalEarned % 1000;
-    $("levelFill").style.width = (inLevel/10) + "%";
-    $("levelTxt").textContent = "Level " + level + "  •  Next level-e jete aro " + fmt(1000-inLevel) + " points";
-    var claimedToday = S.lastDaily === todayStr();
-    var yD = new Date(); yD.setDate(yD.getDate()-1);
-    var yStr2 = yD.getFullYear()+"-"+(yD.getMonth()+1)+"-"+yD.getDate();
-    var upcomingStreak = (S.lastDaily === yStr2) ? S.streak + 1 : 1;
-    var nextBonus = 100 + Math.min(upcomingStreak - 1, 10) * 10;
-    $("btnDaily").disabled = claimedToday;
-    $("btnDaily").textContent = claimedToday ? "Ajker Bonus Neya Hoye Geche ✓" : ("Daily Bonus Nao — +" + nextBonus + " Points");
-    $("dailySub").textContent = claimedToday
-      ? "Kalke abar eso, streak dhore rakhle bonus barbe. Ekhon streak: " + S.streak + " din."
-      : "Protidin app khule bonus nao. Por por din asle bonus barbe! Ekhon streak: " + S.streak + " din.";
-    $("spinLeft").textContent = "Ajke baki spin: " + S.spinsLeft + " ta";
-    $("btnSpin").disabled = S.spinsLeft <= 0;
-    $("btnSpin").textContent = S.spinsLeft > 0 ? "Spin Koro" : "Spin Sesh — Ad Dekhe Spin Nao";
-    renderTasks(); renderWithdraws(); renderHistory(); renderMode(); wdUpdate();
-  }
-  function renderMode(){
-    var live = !!S.zoneId;
-    $("modeDot").className = "dot" + (live ? " on" : "");
-    $("modeTxt").textContent = live ? "Live Ads" : "Ads Setup Baki";
-    $("btnRewarded").innerHTML = live
-      ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Ad Dekho — +50 Points'
-      : "Ads Setup Baki";
-    $("btnAdRewarded").textContent = live ? "Dekho" : "Ads Setup Baki";
-    $("btnAdPop").textContent = live ? "Dekho" : "Ads Setup Baki";
-    $("btnSpinAd").textContent = live ? "Ad Dekhe +1 Spin Nao" : "Ads Setup Baki";
-    $("adStatus").textContent = live
-      ? "Zone " + S.zoneId + ": Rewarded + Popup + In-App (auto) — sob format chalu."
-      : "Ads setup baki — Wallet tab-er Settings theke Monetag Zone ID bosale real ad cholbe.";
-    $("sdkCode").value = live
-      ? '<script src="//libtl.com/sdk.js" data-zone="'+S.zoneId+'" data-sdk="show_'+S.zoneId+'"><\/script>\n\n// Rewarded Interstitial\nshow_'+S.zoneId+'()\n\n// Rewarded Popup\nshow_'+S.zoneId+"('pop')"+'\n\n// In-App Interstitial (auto)\nshow_'+S.zoneId+"({type:'inApp',inAppSettings:{frequency:2,capping:0.1,interval:30,timeout:5,everyPage:false}})"
-      : "Age Zone ID bosao, code ekhane auto baniye dibo.";
-    $("zoneHint").textContent = live
-      ? "Ekhon zone: " + S.zoneId + "  •  Ad function: show_" + S.zoneId + "()"
-      : "Ekhono zone bosano nai — ads setup baki, ad cholbe na.";
-  }
-  function renderHistory(){
-    var box = $("histList");
-    if (!S.history.length) { box.innerHTML = '<div class="empty">Ekhono kono history nai. Ad dekho ba task koro!</div>'; return; }
-    box.innerHTML = S.history.map(function(h){
-      var d = new Date(h.at);
-      var when = d.toLocaleDateString("en-GB") + " " + d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
-      return '<div class="hist"><div>'+h.label+'<span>'+when+'</span></div><b class="'+(h.pts>=0?"plus":"minus")+'">'+(h.pts>=0?"+":"")+fmt(h.pts)+'</b></div>';
-    }).join("");
-  }
-  function renderWithdraws(){
-    var box = $("wdList");
-    if (!S.withdraws.length) { box.innerHTML = ""; return; }
-    box.innerHTML = S.withdraws.map(function(w){
-      return '<div class="hist"><div>'+w.method+' — '+w.number+'<span>'+new Date(w.at).toLocaleDateString("en-GB")+' • '+fmt(w.pts)+' pts = '+(w.pts/100).toFixed(0)+' BDT</span></div><span class="badge">Pending</span></div>';
-    }).join("");
-  }
-
-  /* ---------- Navigation ---------- */
-  function goPage(name){
-    document.querySelectorAll(".page").forEach(function(p){ p.classList.remove("active"); });
-    $("page-"+name).classList.add("active");
-    document.querySelectorAll("#bottomNav button").forEach(function(b){
-      b.classList.toggle("active", b.getAttribute("data-page") === name);
-    });
-    window.scrollTo({top:0, behavior:"smooth"});
-  }
-  document.querySelectorAll("#bottomNav button").forEach(function(b){
-    b.onclick = function(){ goPage(b.getAttribute("data-page")); };
-  });
-  document.querySelectorAll("[data-go]").forEach(function(b){
-    b.onclick = function(){ goPage(b.getAttribute("data-go")); };
-  });
-
-  /* ---------- Monetag SDK ---------- */
-  var sdkState = "none"; // none | loading | ready | error
-  function setSdkStatus(txt){ $("sdkStatus").textContent = txt; }
-  function showFn(){ return S.zoneId ? window["show_" + S.zoneId] : null; }
-
-  function loadMonetag(zoneId){
-    return new Promise(function(resolve, reject){
-      if (typeof window["show_" + zoneId] === "function") {
-        sdkState = "ready";
-        setSdkStatus("SDK ready! Zone " + zoneId + " — ad function show_" + zoneId + "() paoa geche.");
-        resolve(true);
-        return;
-      }
-      var old = document.getElementById("monetag-sdk");
-      if (old) old.remove();
-      sdkState = "loading";
-      setSdkStatus("Monetag SDK load hocche... (zone " + zoneId + ")");
-      var s = document.createElement("script");
-      s.id = "monetag-sdk";
-      s.src = "//libtl.com/sdk.js";
-      s.setAttribute("data-zone", zoneId);
-      s.setAttribute("data-sdk", "show_" + zoneId);
-      s.onload = function(){
-        var tries = 0;
-        var iv = setInterval(function(){
-          tries++;
-          if (typeof window["show_" + zoneId] === "function") {
-            clearInterval(iv); sdkState = "ready";
-            setSdkStatus("SDK ready! Zone " + zoneId + " — ad function show_" + zoneId + "() paoa geche.");
-            resolve(true);
-          } else if (tries > 40) {
-            clearInterval(iv); sdkState = "error";
-            setSdkStatus("SDK load hoyeche kintu show_" + zoneId + "() paoa jay nai. Zone ID thik ache kina check koro.");
-            reject(new Error("show fn missing"));
-          }
-        }, 250);
-      };
-      s.onerror = function(){
-        sdkState = "error";
-        setSdkStatus("SDK load fail! Internet ba Zone ID check koro.");
-        reject(new Error("sdk load fail"));
-      };
-      document.head.appendChild(s);
-    });
-  }
-
-  var adBusy = false;
-  function watchAd(kind){
-    // kind: rewarded | interstitial | popup ; returns Promise<boolean>
-    if (!S.zoneId) {
-      toast("Ads setup baki — age Monetag Zone ID bosao.");
-      goPage("more");
-      setTimeout(function(){
-        var el = $("settingsCard");
-        if (el) el.scrollIntoView({behavior:"smooth", block:"start"});
-      }, 380);
-      return Promise.resolve(false);
-    }
-    if (adBusy) { toast("Ekta ad already cholche, ektu wait koro."); return Promise.resolve(false); }
-    if (S.adsToday >= DAILY_AD_LIMIT) { toast("Ajker ad limit sesh ("+DAILY_AD_LIMIT+" ta). Kalke abar eso!"); return Promise.resolve(false); }
-    adBusy = true;
-    var pts = REWARD[kind];
-    var labels = { rewarded:"Rewarded Interstitial Ad", popup:"Rewarded Popup Ad" };
-
-    function done(ok){
-      adBusy = false;
-      if (ok) {
-        S.adsToday++; save();
-        addPoints(pts, labels[kind]);
-      }
-      render();
-      return ok;
-    }
-
-    var fn = showFn();
-    var ready = (typeof fn === "function")
-      ? Promise.resolve(true)
-      : loadMonetag(S.zoneId).catch(function(){ return false; });
-    return ready.then(function(ok){
-      var f = showFn();
-      if (!ok || typeof f !== "function") {
-        adBusy = false;
-        toast("Ad load holo na. Internet / Zone ID check kore abar try koro.");
-        return false;
-      }
-      toast("Ad load hocche...");
-      // Zone 12533103 — exact Monetag calls:
-      //   Rewarded Interstitial: show_12533103()
-      //   Rewarded Popup:        show_12533103('pop')
-      var adPromise;
-      if (S.zoneId === "12533103" && typeof window.show_12533103 === "function") {
-        adPromise = (kind === "popup") ? window.show_12533103('pop') : window.show_12533103();
-      } else {
-        adPromise = (kind === "popup") ? f('pop') : f();
-      }
-      return Promise.resolve(adPromise)
-        .then(function(){ return done(true); })
-        .catch(function(err){
-          adBusy = false;
-          toast("Ad dekhano gelo na" + (err && err.message ? " ("+err.message+")" : "") + ". Ektu pore abar try koro.");
-          return false;
+}
+function renderMode(){
+  var live=!!S.zoneId;
+  $("modeDot").className="dot"+(live?" on":"");
+  $("modeTxt").textContent=live?"Live Ads":"Ads Setup Baki";
+  $("btnRewarded").innerHTML=live
+    ?'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Ad Dekho — +50 Points'
+    :"Ads Setup Baki";
+  $("btnAdRewarded").textContent=live?"Dekho":"Setup Baki";
+  $("btnAdPop").textContent=live?"Dekho":"Setup Baki";
+  $("btnSpinAd").textContent=live?"Ad Dekhe +1 Spin Nao":"Ads Setup Baki";
+  $("adStatus").textContent=live
+    ?"Monetag Zone "+S.zoneId+": Rewarded + Popup + In-App (auto) chalu. AdsGram: Reward "+(S.adsgramRewardId||"baki")+" • Interstitial "+(S.adsgramIntId||"baki")+" • Task "+(S.adsgramTaskId||"baki")+" — Ads tab-e sob format ache."
+    :"Ads setup baki — Wallet tab-er Settings theke Monetag Zone ID bosale real ad cholbe.";
+  var monetagCode=live
+    ?'<script src="//libtl.com/sdk.js" data-zone="'+S.zoneId+'" data-sdk="show_'+S.zoneId+'"><\/script>\n\n// Monetag Rewarded Interstitial\nshow_'+S.zoneId+'()\n\n// Monetag Rewarded Popup\nshow_'+S.zoneId+"('pop')"+'\n\n// Monetag In-App Interstitial (auto)\nshow_'+S.zoneId+"({type:'inApp',inAppSettings:{frequency:2,capping:0.1,interval:30,timeout:5,everyPage:false}})"
+    :"// Monetag: age Zone ID bosao";
+  var ag=['\n\n<script src="https://sad.adsgram.ai/js/sad.min.js"><\/script>'];
+  if(S.adsgramRewardId)ag.push('\n\n// AdsGram Rewarded (+50)\nwindow.Adsgram.init({ blockId: "'+S.adsgramRewardId+'" }).show().then(function(){ /* reward dao */ });');
+  if(S.adsgramIntId)ag.push('\n\n// AdsGram Interstitial (+20)\nwindow.Adsgram.init({ blockId: "'+S.adsgramIntId+'" }).show().then(function(){ /* ad sesh/close */ });');
+  if(S.adsgramTaskId)ag.push('\n\n// AdsGram Task (+30)\n<adsgram-task data-block-id="'+S.adsgramTaskId+'" data-debug="false"></adsgram-task>');
+  $("sdkCode").value=monetagCode+ag.join("");
+  $("zoneHint").textContent=live?"Ekhon zone: "+S.zoneId+"  •  Ad function: show_"+S.zoneId+"()":"Ekhono zone bosano nai — ads setup baki.";
+  $("btnAdsGramReward").textContent=S.adsgramRewardId?"Dekho":"Setup Baki";
+  $("btnAdsGramInt").textContent=S.adsgramIntId?"Dekho":"Setup Baki";
+  $("adsgramRewardSub").textContent=S.adsgramRewardId?"Block ID: "+S.adsgramRewardId+" — purota dekhle +50 points.":"Setup baki — Settings-e Reward Block ID bosao.";
+  $("adsgramIntSub").textContent=S.adsgramIntId?"Block ID: "+S.adsgramIntId+" — ad dekhle/close korle +20 points.":"Setup baki — Settings-e Interstitial Block ID bosao.";
+  $("adsgramTaskSub").textContent=S.adsgramTaskId?"Block ID: "+S.adsgramTaskId+" — task complete kore Claim chaple +30 points.":"Setup baki — Settings-e Task Block ID bosao.";
+  $("adsgramHint").textContent="Ekhon AdsGram — Reward: "+(S.adsgramRewardId||"baki")+" • Interstitial: "+(S.adsgramIntId||"baki")+" • Task: "+(S.adsgramTaskId||"baki")+". Default: 66829 / int-66830 / task-66831.";
+  renderAdsgramTask();
+}
+function renderHistory(){
+  var box=$("histList");
+  if(!S.history.length){box.innerHTML='<div class="empty">Ekhono kono history nai. Ad dekho ba task koro!</div>';return}
+  box.innerHTML=S.history.map(function(h){
+    var d=new Date(h.at);
+    var when=d.toLocaleDateString("en-GB")+" "+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+    return '<div class="hist"><div>'+h.label+'<span>'+when+'</span></div><b class="'+(h.pts>=0?"plus":"minus")+'">'+(h.pts>=0?"+":"")+fmt(h.pts)+'</b></div>';
+  }).join("");
+}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function renderWithdraws(){
+  var box=$("wdList");
+  var pending=S.withdraws.filter(function(w){return w.status==="pending"}).length;
+  $("wdHistTag").textContent=S.withdraws.length?("Pending "+pending+" ta"):"Faka";
+  if(!S.withdraws.length){box.innerHTML='<div class="empty">Ekhono withdraw request nai. 5000 points hole prothom request dao!</div>';return}
+  box.innerHTML="";
+  S.withdraws.forEach(function(w,idx){
+    var row=document.createElement("div");row.className="hist";
+    var badge=w.status==="pending"?'<span class="badge">Pending</span>'
+      :w.status==="cancelled"?'<span class="badge cancel">Cancelled</span>'
+      :'<span class="badge ok">Paid</span>';
+    var when=new Date(w.at).toLocaleDateString("en-GB")+" "+new Date(w.at).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+    row.innerHTML='<div><b>'+esc(w.method)+'</b> — '+esc(w.number)+'<span>'+when+' • '+fmt(w.pts)+' pts = '+fmt(bdt(w.pts))+' BDT</span>'+
+      (w.status==="pending"?'<button class="cancel-btn">Request Cancel Kore Points Ferot Nao</button>':"")+
+      '</div><div style="text-align:right">'+badge+'</div>';
+    var btn=row.querySelector(".cancel-btn");
+    if(btn)btn.onclick=function(){
+      askConfirm("Request Cancel Korba?",
+        esc(w.method)+" "+esc(w.number)+"-e <b>"+fmt(w.pts)+" pts ("+fmt(bdt(w.pts))+" BDT)</b> request cancel hole points sathe sathe balance-e ferot asbe.",
+        function(){
+          if(S.withdraws[idx].status!=="pending")return;
+          S.withdraws[idx].status="cancelled";
+          S.totalWithdrawnPts=Math.max(0,S.totalWithdrawnPts-w.pts);
+          save();
+          addPoints(w.pts,"Withdraw Cancel Refund ("+w.method+")",true);
+          toast(fmt(w.pts)+" points balance-e ferot esheche!");
+          haptic("success");
         });
-    });
-  }
-
-  $("btnRewarded").onclick = function(){ watchAd("rewarded"); };
-  $("btnAdRewarded").onclick = function(){ watchAd("rewarded"); };
-  $("btnAdPop").onclick = function(){ watchAd("popup"); };
-
-  $("btnPreload").onclick = function(){
-    if (!S.zoneId) { toast("Age Settings-e Zone ID bosao, tarpor preload hobe."); return; }
-    var run = function(){
-      var f = showFn();
-      if (typeof f !== "function") { toast("SDK ready na, ektu wait koro."); return; }
-      f({ type:"preload", ymid:userId })
-        .then(function(){ toast("Ad preload hoye geche — ekhon ad fast khulbe!"); })
-        .catch(function(){ toast("Preload holo na, ad dekhar somoy load hobe."); });
     };
-    if (typeof showFn() === "function") run();
-    else loadMonetag(S.zoneId).then(run).catch(function(){ toast("SDK load fail."); });
-  };
-
-  // In-App Interstitial — exact Monetag call for zone 12533103:
-  // show_12533103({type:'inApp',inAppSettings:{frequency:2,capping:0.1,interval:30,timeout:5,everyPage:false}})
-  function startInApp(silent){
-    if (!S.zoneId) { if (!silent) toast("Ads setup baki — Zone ID bosale In-App ad asbe."); return Promise.resolve(false); }
-    var run = function(){
-      var f = showFn();
-      if (typeof f !== "function") { if (!silent) toast("SDK ready na."); return false; }
-      var p;
-      if (S.zoneId === "12533103" && typeof window.show_12533103 === "function") {
-        p = window.show_12533103({type:'inApp',inAppSettings:{frequency:2,capping:0.1,interval:30,timeout:5,everyPage:false}});
-      } else {
-        p = f({type:'inApp',inAppSettings:{frequency:2,capping:0.1,interval:30,timeout:5,everyPage:false}});
-      }
-      return Promise.resolve(p).then(function(){
-        if (!silent) toast("In-App ad chalu! 5 second pore prothom ad asbe.");
-        return true;
-      }).catch(function(){
-        if (!silent) toast("In-App ad chalu holo na.");
-        return false;
-      });
-    };
-    if (typeof showFn() === "function") return Promise.resolve(run());
-    return loadMonetag(S.zoneId).then(run).catch(function(){ if (!silent) toast("SDK load fail."); return false; });
-  }
-
-  $("inAppToggle").checked = !!S.inAppOn;
-  $("inAppToggle").onchange = function(){
-    S.inAppOn = this.checked; S.inAppSetV2 = true; save();
-    if (!this.checked) { toast("In-App ad bondho. (Page reload dile puropuri bondho hobe)"); return; }
-    if (!S.zoneId) { this.checked = false; S.inAppOn = false; save(); toast("Ads setup baki — Zone ID bosale In-App ad nijer timer-e asbe."); return; }
-    startInApp(false);
-  };
-
-  /* ---------- Daily bonus ---------- */
-  $("btnDaily").onclick = function(){
-    var t = todayStr();
-    if (S.lastDaily === t) return;
-    var y = new Date(); y.setDate(y.getDate()-1);
-    var yStr = y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();
-    S.streak = (S.lastDaily === yStr) ? S.streak + 1 : 1;
-    S.lastDaily = t;
-    var bonus = 100 + Math.min(S.streak - 1, 10) * 10;
-    save();
-    addPoints(bonus, "Daily Bonus (Streak " + S.streak + " din)");
-  };
-
-  /* ---------- Spin ---------- */
-  var SEG = [10, 50, 20, 0, 100, 20, 30, 200];
-  var SEG_COLORS = ["#229ed9","#f5a623","#1faa59","#8aa0b4","#7c5cff","#e5484d","#16b8c4","#ff7a1a"];
-  var wheel = $("wheel");
-  wheel.style.background = "conic-gradient(" + SEG.map(function(_, i){
-    return SEG_COLORS[i] + " " + (i*45) + "deg " + ((i+1)*45) + "deg";
-  }).join(",") + ")";
-  SEG.forEach(function(v, i){
-    var el = document.createElement("span");
-    el.className = "seg";
-    el.textContent = v === 0 ? "0" : v;
-    var ang = i*45 + 22.5;
-    el.style.transform = "rotate(" + ang + "deg) translate(0,-112px) translate(-50%,-50%)";
-    wheel.appendChild(el);
+    box.appendChild(row);
   });
-  var rotation = 0, spinning = false;
-  $("btnSpin").onclick = function(){
-    if (spinning || S.spinsLeft <= 0) return;
-    spinning = true;
-    S.spinsLeft--; S.spinsToday++; save(); render();
-    // Weighted pick: boro prize kom asbe
-    var weights = [26, 10, 22, 14, 4, 18, 12, 1.5];
-    var total = weights.reduce(function(a,b){return a+b;},0), r = Math.random()*total, idx = 0;
-    for (var i=0;i<weights.length;i++){ r -= weights[i]; if (r <= 0){ idx = i; break; } }
-    var center = idx*45 + 22.5;
-    var target = 360 - center;
-    var currentMod = ((rotation % 360) + 360) % 360;
-    var delta = ((target - currentMod) + 360) % 360;
-    rotation += 360*6 + delta;
-    wheel.style.transform = "rotate(" + rotation + "deg)";
-    haptic("success");
-    setTimeout(function(){
-      spinning = false;
-      var prize = SEG[idx];
-      if (prize > 0) addPoints(prize, "Lucky Spin");
-      else { toast("Ebar 0 points! Abar spin kore dekho."); render(); }
-    }, 4800);
-  };
-  $("btnSpinAd").onclick = function(){
-    watchAd("rewarded").then(function(ok){
-      if (ok) { S.spinsLeft++; save(); render(); toast("+1 spin jog hoyeche!"); }
-    });
-  };
+}
+function refLink(){
+  var base=(S.channel||"").trim();
+  var code="ref_"+userId;
+  if(base)return base+(base.indexOf("?")>-1?"&":"?")+"start="+code;
+  return "https://t.me/share/url?url=&text="+encodeURIComponent("Ei Telegram Mini App-e ad dekhe points kamao! Amar referral code: "+code);
+}
+function renderRef(){
+  $("refLink").value=refLink();
+  $("refHint").textContent=S.channel
+    ?"Tomar referral code: ref_"+userId+" — bondhu ei link diye asle bujhba se tomar invite."
+    :"Settings-e channel/bot link bosale ekhane tomar asol referral link banbe. Ekhon share text-e code jabe: ref_"+userId;
+}
 
-  /* ---------- Tasks ---------- */
-  function taskDefs(){
-    var t = todayStr();
-    return [
-      { id:"join_"+t, title:"Telegram Channel-e Join Koro", desc:"Channel-e join kore Claim dao", pts:200,
-        action: function(){
-          if (!S.channel) { toast("Admin ekhono channel link bosay nai. Settings-e link bosao."); return false; }
-          if (tg && tg.openTelegramLink) tg.openTelegramLink(S.channel);
-          else window.open(S.channel, "_blank");
-          toast("Join kore ese 5 second pore Claim dao.");
-          return "wait";
-        } },
-      { id:"ads5_"+t, title:"Ajke 5 Ta Ad Dekho", desc:"Progress: " + Math.min(S.adsToday,5) + "/5 ad", pts:150,
-        progress: Math.min(S.adsToday,5)/5, ready: S.adsToday >= 5 },
-      { id:"spin1_"+t, title:"Ajke 1 Bar Spin Koro", desc:"Progress: " + Math.min(S.spinsToday,1) + "/1 spin", pts:50,
-        progress: Math.min(S.spinsToday,1), ready: S.spinsToday >= 1 },
-      { id:"daily_"+t, title:"Daily Bonus Nao", desc:"Home page theke ajker bonus nao", pts:50,
-        progress: S.lastDaily === t ? 1 : 0, ready: S.lastDaily === t },
-      { id:"invite", title:"Bondhu Ke Invite Koro", desc:"Share kore bondhu ke app-e ano", pts:300,
-        action: function(){
-          var text = encodeURIComponent("Ei Telegram Mini App-e ad dekhe points kamao, spin kore prize nao!");
-          var url = "https://t.me/share/url?url=" + encodeURIComponent(S.channel || "https://t.me/") + "&text=" + text;
-          if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
-          else window.open(url, "_blank");
-          return "wait";
-        } },
-      { id:"zone", title:"(Admin) Monetag Zone ID Bosao", desc:"Settings-e real Zone ID bosale claim hobe", pts:100,
-        progress: S.zoneId ? 1 : 0, ready: !!S.zoneId }
-    ];
-  }
-  var taskWait = {};
-  function renderTasks(){
-    var box = $("taskList");
-    box.innerHTML = "";
-    taskDefs().forEach(function(task){
-      var claimed = !!S.claimed[task.id];
-      var row = document.createElement("div");
-      row.className = "task";
-      var right;
-      if (claimed) right = '<span class="done-tag">Done ✓</span>';
-      else if (task.ready === false) right = '<button class="btn small ghost" disabled>Baki Ache</button>';
-      else right = '<button class="btn small">Claim +' + task.pts + '</button>';
-      row.innerHTML = '<div class="info"><b>' + task.title + '</b><span>' + task.desc + '  •  <span class="pts">+' + task.pts + ' pts</span></span>' +
-        (typeof task.progress === "number" ? '<div class="prog"><i style="width:' + Math.round(task.progress*100) + '%"></i></div>' : "") +
-        '</div>' + right;
-      var btn = row.querySelector("button");
-      if (btn && !claimed && task.ready !== false) {
-        btn.onclick = function(){
-          if (task.action && !taskWait[task.id]) {
-            var res = task.action();
-            if (res === "wait") {
-              taskWait[task.id] = Date.now();
-              btn.disabled = true; btn.textContent = "5s Wait...";
-              setTimeout(function(){ btn.disabled = false; btn.textContent = "Claim +" + task.pts; }, 5000);
-              return;
-            }
-            if (res === false) return;
-          }
-          S.claimed[task.id] = true; save();
-          addPoints(task.pts, "Task: " + task.title);
-        };
+/* ---------- Navigation ---------- */
+function goPage(name){
+  document.querySelectorAll(".page").forEach(function(p){p.classList.remove("active")});
+  $("page-"+name).classList.add("active");
+  document.querySelectorAll("#bottomNav button").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-page")===name)});
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(name==="ads")renderAdsgramTask();
+}
+document.querySelectorAll("#bottomNav button").forEach(function(b){b.onclick=function(){goPage(b.getAttribute("data-page"))}});
+document.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){goPage(b.getAttribute("data-go"))}});
+function goSettings(){goPage("more");setTimeout(function(){var el=$("settingsCard");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},380)}
+
+/* ---------- Monetag ---------- */
+var sdkState="none";
+function setSdkStatus(t){$("sdkStatus").textContent=t}
+function showFn(){return S.zoneId?window["show_"+S.zoneId]:null}
+function loadMonetag(zoneId){
+  return new Promise(function(resolve,reject){
+    if(typeof window["show_"+zoneId]==="function"){sdkState="ready";setSdkStatus("SDK ready! Zone "+zoneId+" — show_"+zoneId+"() paoa geche.");resolve(true);return}
+    var old=document.getElementById("monetag-sdk");if(old)old.remove();
+    sdkState="loading";setSdkStatus("Monetag SDK load hocche... (zone "+zoneId+")");
+    var s=document.createElement("script");s.id="monetag-sdk";s.src="//libtl.com/sdk.js";
+    s.setAttribute("data-zone",zoneId);s.setAttribute("data-sdk","show_"+zoneId);
+    s.onload=function(){var tries=0;var iv=setInterval(function(){tries++;
+      if(typeof window["show_"+zoneId]==="function"){clearInterval(iv);sdkState="ready";setSdkStatus("SDK ready! Zone "+zoneId+" — show_"+zoneId+"() paoa geche.");resolve(true)}
+      else if(tries>40){clearInterval(iv);sdkState="error";setSdkStatus("SDK load hoyeche kintu show_"+zoneId+"() paoa jay nai. Zone ID check koro.");reject(new Error("show fn missing"))}
+    },250)};
+    s.onerror=function(){sdkState="error";setSdkStatus("SDK load fail! Internet ba Zone ID check koro.");reject(new Error("sdk load fail"))};
+    document.head.appendChild(s);
+  });
+}
+var adBusy=false;
+function adGate(){
+  if(adBusy){toast("Ekta ad already cholche, ektu wait koro.");return false}
+  if(S.adsToday>=DAILY_AD_LIMIT){toast("Ajker ad limit sesh ("+DAILY_AD_LIMIT+" ta). Kalke abar eso!");return false}
+  return true;
+}
+function adDone(pts,label){S.adsToday++;S.totalAds++;save();addPoints(pts,label)}
+function watchAd(kind){
+  if(!S.zoneId){toast("Ads setup baki — age Monetag Zone ID bosao.");goSettings();return Promise.resolve(false)}
+  if(!adGate())return Promise.resolve(false);
+  adBusy=true;
+  var pts=REWARD[kind];
+  var labels={rewarded:"Rewarded Interstitial Ad",popup:"Rewarded Popup Ad"};
+  var ready=(typeof showFn()==="function")?Promise.resolve(true):loadMonetag(S.zoneId).catch(function(){return false});
+  return ready.then(function(ok){
+    var f=showFn();
+    if(!ok||typeof f!=="function"){adBusy=false;toast("Ad load holo na. Internet / Zone ID check kore abar try koro.");return false}
+    toast("Ad load hocche...");
+    var p;
+    if(S.zoneId==="12533103"&&typeof window.show_12533103==="function"){
+      p=(kind==="popup")?window.show_12533103('pop'):window.show_12533103();
+    }else{p=(kind==="popup")?f('pop'):f()}
+    return Promise.resolve(p).then(function(){adBusy=false;adDone(pts,labels[kind]);return true})
+      .catch(function(err){adBusy=false;toast("Ad dekhano gelo na"+(err&&err.message?" ("+err.message+")":"")+". Ektu pore abar try koro.");render();return false});
+  });
+}
+$("btnRewarded").onclick=function(){watchAd("rewarded")};
+$("btnAdRewarded").onclick=function(){watchAd("rewarded")};
+$("btnAdPop").onclick=function(){watchAd("popup")};
+
+/* ---------- AdsGram ---------- */
+function setAdsgramStatus(t){$("adsgramStatus").textContent=t}
+function watchAdsGramAd(kind){
+  var conf=(kind==="int")
+    ?{id:S.adsgramIntId,pts:REWARD.adsgramInt,label:"AdsGram Interstitial Ad",name:"Interstitial"}
+    :{id:S.adsgramRewardId,pts:REWARD.adsgram,label:"AdsGram Rewarded Ad",name:"Rewarded"};
+  if(!conf.id){toast("AdsGram "+conf.name+" setup baki — Settings-e Block ID bosao.");goSettings();return Promise.resolve(false)}
+  if(!adGate())return Promise.resolve(false);
+  if(!window.Adsgram||typeof window.Adsgram.init!=="function"){
+    setAdsgramStatus("AdsGram SDK load hoy nai — internet check kore page reload dao.");
+    toast("AdsGram SDK load hoy nai. Internet check kore abar try koro.");return Promise.resolve(false)}
+  adBusy=true;toast("AdsGram "+conf.name+" ad load hocche...");
+  var controller;
+  try{controller=window.Adsgram.init({blockId:String(conf.id)})}
+  catch(e){adBusy=false;setAdsgramStatus("AdsGram init fail — Block ID ("+conf.id+") check koro.");toast("AdsGram ad chalu holo na.");return Promise.resolve(false)}
+  var show=controller&&(controller.show||controller.showAd);
+  if(typeof show!=="function"){adBusy=false;toast("AdsGram ad dekhano gelo na.");return Promise.resolve(false)}
+  var p;try{p=show.call(controller)}catch(e){p=Promise.reject(e)}
+  return Promise.resolve(p).then(function(result){
+    adBusy=false;
+    if(kind!=="int"&&result&&result.done===false){
+      setAdsgramStatus("AdsGram Rewarded ad purota dekha hoy nai — points deya hoy nai.");
+      toast("Ad purota dekha hoy nai, tai points holo na.");render();return false}
+    setAdsgramStatus("AdsGram "+conf.name+" ad sesh — +"+conf.pts+" points. Block ID: "+conf.id);
+    adDone(conf.pts,conf.label);return true;
+  }).catch(function(err){
+    adBusy=false;
+    var why=err&&err.description?" ("+err.description+")":err&&err.message?" ("+err.message+")":err&&err.state?" ("+err.state+")":"";
+    setAdsgramStatus("AdsGram "+conf.name+" ad dekhano gelo na"+why+" — Block ID ("+conf.id+") check koro.");
+    toast("AdsGram ad dekhano gelo na"+why+". Ektu pore abar try koro.");render();return false;
+  });
+}
+$("btnAdsGramReward").onclick=function(){watchAdsGramAd("reward")};
+$("btnAdsGramInt").onclick=function(){watchAdsGramAd("int")};
+var lastTaskBlockId=null;
+function renderAdsgramTask(){
+  var wrap=$("adsgramTaskWrap");if(!wrap)return;
+  var id=S.adsgramTaskId||"";
+  if(id===lastTaskBlockId)return;
+  if(!$("page-ads").classList.contains("active"))return;
+  lastTaskBlockId=id;wrap.innerHTML="";
+  if(!id){wrap.innerHTML='<p class="hint" style="margin:0">AdsGram Task setup baki — Settings-e Task Block ID bosao.</p>';return}
+  var el=document.createElement("adsgram-task");
+  el.setAttribute("data-block-id",id);el.setAttribute("data-debug","false");
+  el.innerHTML='<p slot="reward" class="ag-reward">+30 pts</p><div slot="button" class="ag-btn">Task Koro</div><div slot="claim" class="ag-btn claim">Claim +30</div><div slot="done" class="ag-btn done">Done ✓</div>';
+  el.addEventListener("reward",function(){setAdsgramStatus("AdsGram Task complete — +30 points. Block ID: "+id);adDone(REWARD.adsgramTask,"AdsGram Task")});
+  el.addEventListener("onBannerNotFound",function(){setAdsgramStatus("Ekhon AdsGram Task nai (Block "+id+") — Reward/Interstitial try koro.")});
+  el.addEventListener("onError",function(){setAdsgramStatus("AdsGram Task load holo na (Block "+id+") — internet / Block ID check koro.")});
+  wrap.appendChild(el);
+}
+$("btnPreload").onclick=function(){
+  if(!S.zoneId){toast("Age Settings-e Zone ID bosao.");return}
+  var run=function(){var f=showFn();if(typeof f!=="function"){toast("SDK ready na.");return}
+    f({type:"preload",ymid:userId}).then(function(){toast("Ad preload hoye geche — ekhon ad fast khulbe!")}).catch(function(){toast("Preload holo na.")})};
+  if(typeof showFn()==="function")run();else loadMonetag(S.zoneId).then(run).catch(function(){toast("SDK load fail.")});
+};
+function startInApp(silent){
+  if(!S.zoneId){if(!silent)toast("Ads setup baki — Zone ID bosale In-App ad asbe.");return Promise.resolve(false)}
+  var run=function(){var f=showFn();if(typeof f!=="function"){if(!silent)toast("SDK ready na.");return false}
+    var p;
+    if(S.zoneId==="12533103"&&typeof window.show_12533103==="function"){
+      p=window.show_12533103({type:'inApp',inAppSettings:{frequency:2,capping:0.1,interval:30,timeout:5,everyPage:false}});
+    }else{p=f({type:'inApp',inAppSettings:{frequency:2,capping:0.1,interval:30,timeout:5,everyPage:false}})}
+    return Promise.resolve(p).then(function(){if(!silent)toast("In-App ad chalu! 5 second pore prothom ad asbe.");return true})
+      .catch(function(){if(!silent)toast("In-App ad chalu holo na.");return false})};
+  if(typeof showFn()==="function")return Promise.resolve(run());
+  return loadMonetag(S.zoneId).then(run).catch(function(){if(!silent)toast("SDK load fail.");return false});
+}
+$("inAppToggle").checked=!!S.inAppOn;
+$("inAppToggle").onchange=function(){
+  S.inAppOn=this.checked;S.inAppSetV2=true;save();
+  if(!this.checked){toast("In-App ad bondho. (Reload dile puropuri bondho hobe)");return}
+  if(!S.zoneId){this.checked=false;S.inAppOn=false;save();toast("Ads setup baki — Zone ID bosao.");return}
+  startInApp(false);
+};
+
+/* ---------- Daily check-in ---------- */
+$("btnDaily").onclick=function(){
+  var t=todayStr();if(S.lastDaily===t)return;
+  S.streak=(S.lastDaily===offsetStr(-1))?S.streak+1:1;
+  S.lastDaily=t;
+  if(S.checkins.indexOf(t)===-1)S.checkins.push(t);
+  save();
+  addPoints(dailyBonusFor(S.streak),"Daily Check-in (Streak "+S.streak+" din)");
+};
+
+/* ---------- Spin + Lucky Box ---------- */
+var SEG=[10,50,20,0,100,20,30,200];
+var SEG_COLORS=["#229ed9","#f5a623","#1faa59","#8aa0b4","#7c5cff","#e5484d","#16b8c4","#ff7a1a"];
+var wheel=$("wheel");
+wheel.style.background="conic-gradient("+SEG.map(function(_,i){return SEG_COLORS[i]+" "+(i*45)+"deg "+((i+1)*45)+"deg"}).join(",")+")";
+SEG.forEach(function(v,i){
+  var el=document.createElement("span");el.className="seg";el.textContent=v===0?"0":v;
+  el.style.transform="rotate("+(i*45+22.5)+"deg) translate(0,-112px) translate(-50%,-50%)";
+  wheel.appendChild(el);
+});
+var rotation=0,spinning=false;
+$("btnSpin").onclick=function(){
+  if(spinning||S.spinsLeft<=0)return;
+  spinning=true;S.spinsLeft--;S.spinsToday++;S.totalSpins++;save();render();
+  var weights=[26,10,22,14,4,18,12,1.5];
+  var total=weights.reduce(function(a,b){return a+b},0),r=Math.random()*total,idx=0;
+  for(var i=0;i<weights.length;i++){r-=weights[i];if(r<=0){idx=i;break}}
+  var target=360-(idx*45+22.5);
+  var delta=((target-(((rotation%360)+360)%360))+360)%360;
+  rotation+=360*6+delta;
+  wheel.style.transform="rotate("+rotation+"deg)";haptic("success");
+  setTimeout(function(){
+    spinning=false;var prize=SEG[idx];
+    if(prize>0)addPoints(prize,"Lucky Spin");
+    else{toast("Ebar 0 points! Abar spin kore dekho.");render()}
+  },4800);
+};
+$("btnSpinAd").onclick=function(){
+  watchAd("rewarded").then(function(ok){if(ok){S.spinsLeft++;save();render();toast("+1 spin jog hoyeche!")}});
+};
+function openBox(){
+  var prizes=[20,30,40,50,60,80,100,150];
+  var weights=[26,24,18,14,8,5,3,2];
+  var total=weights.reduce(function(a,b){return a+b},0),r=Math.random()*total,idx=0;
+  for(var i=0;i<weights.length;i++){r-=weights[i];if(r<=0){idx=i;break}}
+  addPoints(prizes[idx],"Lucky Box");
+}
+function boxFlow(){
+  if(S.boxDate!==todayStr()){S.boxDate=todayStr();save();openBox();return}
+  toast("Free box sesh — ad dekhle aro 1 ta box khulbe.");
+  watchAd("rewarded").then(function(ok){if(ok)openBox()});
+}
+$("btnBox").onclick=boxFlow;
+$("btnBox2").onclick=boxFlow;
+$("btnBoxAd").onclick=function(){watchAd("rewarded").then(function(ok){if(ok)openBox()})};
+$("tileBox").onclick=function(){goPage("spin")};
+
+/* ---------- Quiz ---------- */
+var QUIZ=[
+ {q:"Bangladesh-er rajdhani konta?",o:["Chattogram","Dhaka","Khulna","Rajshahi"],a:1},
+ {q:"1 BDT = koto points (ei app-e)?",o:["10 pts","50 pts","100 pts","1000 pts"],a:2},
+ {q:"Telegram kon bochor launch hoy?",o:["2010","2013","2016","2020"],a:1},
+ {q:"Padma Nodir opor boro setu tar nam ki?",o:["Jamuna Setu","Padma Setu","Meghna Setu","Hardinge Setu"],a:1},
+ {q:"7 x 8 = koto?",o:["54","56","64","48"],a:1},
+ {q:"Bangladesh-er jatiyo fol konta?",o:["Aam","Kola","Kathal","Lichu"],a:2},
+ {q:"Pani-r chemical formula ki?",o:["CO2","O2","H2O","NaCl"],a:2},
+ {q:"1 ghonta = koto second?",o:["600","1800","3600","6000"],a:2},
+ {q:"Bishwer sobcheye boro mohadesh konta?",o:["Africa","Asia","Europe","America"],a:1},
+ {q:"5000 points = koto BDT (ei app-e)?",o:["5 BDT","25 BDT","50 BDT","500 BDT"],a:2},
+ {q:"Surjo kon dike othe?",o:["Poschim","Uttor","Purbo","Dokkhin"],a:2},
+ {q:"Bangladesh swadhin hoy kon bochor?",o:["1947","1952","1971","1990"],a:2}
+];
+function quizOfDay(){
+  var d=new Date();var seed=d.getFullYear()*372+(d.getMonth()+1)*31+d.getDate();
+  return QUIZ[seed%QUIZ.length];
+}
+function openQuiz(){
+  if(S.quizDate===todayStr()){toast("Ajker quiz sesh ✓ Kalke notun prosno asbe.");return}
+  var item=quizOfDay();
+  $("quizQ").textContent=item.q;$("quizMsg").textContent="Sothik uttore +40 points";
+  var box=$("quizOpts");box.innerHTML="";
+  item.o.forEach(function(opt,i){
+    var b=document.createElement("button");b.className="quiz-opt";b.textContent=opt;
+    b.onclick=function(){
+      if(i===item.a){
+        b.classList.add("right");S.quizDate=todayStr();save();
+        setTimeout(function(){$("quizModal").classList.remove("open");addPoints(40,"Daily Quiz")},650);
+      }else{
+        b.classList.add("wrong");b.disabled=true;
+        $("quizMsg").textContent="Vul uttor! Abar chesta koro.";
+        haptic("error");
       }
+    };
+    box.appendChild(b);
+  });
+  $("quizModal").classList.add("open");
+}
+$("btnQuiz").onclick=openQuiz;
+$("tileQuiz").onclick=openQuiz;
+$("btnQuizClose").onclick=function(){$("quizModal").classList.remove("open")};
+
+/* ---------- Tasks ---------- */
+function openLink(url){
+  if(tg&&tg.openTelegramLink&&url.indexOf("t.me")>-1)tg.openTelegramLink(url);
+  else window.open(url,"_blank");
+}
+function taskDefs(){
+  var t=todayStr();
+  return [
+    {id:"checkin_"+t,title:"Daily Check-in Koro",desc:"Home theke ajker check-in bonus nao",pts:50,
+     progress:S.lastDaily===t?1:0,ready:S.lastDaily===t},
+    {id:"ad1_"+t,title:"1 Ta Ad Dekho",desc:"Progress: "+Math.min(S.adsToday,1)+"/1 ad (Monetag ba AdsGram)",pts:30,
+     progress:Math.min(S.adsToday,1),ready:S.adsToday>=1},
+    {id:"ad3_"+t,title:"3 Ta Ad Dekho",desc:"Progress: "+Math.min(S.adsToday,3)+"/3 ad",pts:80,
+     progress:Math.min(S.adsToday,3)/3,ready:S.adsToday>=3},
+    {id:"ad5_"+t,title:"5 Ta Ad Dekho",desc:"Progress: "+Math.min(S.adsToday,5)+"/5 ad",pts:150,
+     progress:Math.min(S.adsToday,5)/5,ready:S.adsToday>=5},
+    {id:"ad10_"+t,title:"10 Ta Ad Dekho (Pro)",desc:"Progress: "+Math.min(S.adsToday,10)+"/10 ad",pts:350,
+     progress:Math.min(S.adsToday,10)/10,ready:S.adsToday>=10},
+    {id:"spin1_"+t,title:"1 Bar Spin Koro",desc:"Progress: "+Math.min(S.spinsToday,1)+"/1 spin",pts:50,
+     progress:Math.min(S.spinsToday,1),ready:S.spinsToday>=1},
+    {id:"spin3_"+t,title:"3 Bar Spin Koro",desc:"Progress: "+Math.min(S.spinsToday,3)+"/3 spin",pts:120,
+     progress:Math.min(S.spinsToday,3)/3,ready:S.spinsToday>=3},
+    {id:"quiz_"+t,title:"Daily Quiz Complete Koro",desc:"Quiz-e sothik uttor dao",pts:50,
+     progress:S.quizDate===t?1:0,ready:S.quizDate===t},
+    {id:"box_"+t,title:"Lucky Box Khulo",desc:"Ajker free box khulo",pts:50,
+     progress:S.boxDate===t?1:0,ready:S.boxDate===t},
+    {id:"join_"+t,title:"Telegram Channel-e Join Koro",desc:"Channel-e join kore Claim dao",pts:200,
+     action:function(){
+       if(!S.channel){toast("Admin ekhono channel link bosay nai. Wallet > Settings-e link bosao.");return false}
+       openLink(S.channel);toast("Join kore ese 5 second pore Claim dao.");return "wait"}},
+    {id:"invite",title:"Bondhu Ke Invite Koro",desc:"Referral link share kore bondhu ano (ekbar)",pts:300,
+     action:function(){
+       var text=encodeURIComponent("Ei Telegram Mini App-e ad dekhe points kamao, spin kore prize nao, bKash-e withdraw koro! Amar referral code: ref_"+userId);
+       openLink("https://t.me/share/url?url="+encodeURIComponent(S.channel||"https://t.me/")+"&text="+text);
+       return "wait"}},
+    {id:"copyref",title:"Referral Link Copy Koro",desc:"Nicher box theke link copy koro (ekbar)",pts:50,
+     action:function(){copyText(refLink(),"Referral link copy hoyeche!");return "wait"}},
+    {id:"zone",title:"(Admin) Monetag Zone ID Bosao",desc:"Settings-e real Zone ID bosale claim hobe",pts:100,
+     progress:S.zoneId?1:0,ready:!!S.zoneId}
+  ];
+}
+var taskWait={};
+function renderTasks(){
+  var box=$("taskList");box.innerHTML="";
+  var defs=taskDefs();
+  var doneCount=defs.filter(function(x){return S.claimed[x.id]}).length;
+  $("taskCountTag").textContent=doneCount+"/"+defs.length+" done";
+  defs.forEach(function(task){
+    var claimed=!!S.claimed[task.id];
+    var row=document.createElement("div");row.className="task";
+    var right;
+    if(claimed)right='<span class="done-tag">Done ✓</span>';
+    else if(task.ready===false)right='<button class="btn small ghost" disabled>Baki Ache</button>';
+    else right='<button class="btn small">Claim +'+task.pts+'</button>';
+    row.innerHTML='<div class="info"><b>'+task.title+'</b><span>'+task.desc+'  •  <span class="pts">+'+task.pts+' pts</span></span>'+
+      (typeof task.progress==="number"?'<div class="prog"><i style="width:'+Math.round(task.progress*100)+'%"></i></div>':"")+
+      '</div>'+right;
+    var btn=row.querySelector("button");
+    if(btn&&!claimed&&task.ready!==false){
+      btn.onclick=function(){
+        if(task.action&&!taskWait[task.id]){
+          var res=task.action();
+          if(res==="wait"){
+            taskWait[task.id]=Date.now();btn.disabled=true;btn.textContent="5s Wait...";
+            setTimeout(function(){btn.disabled=false;btn.textContent="Claim +"+task.pts},5000);
+            return;
+          }
+          if(res===false)return;
+        }
+        S.claimed[task.id]=true;save();
+        addPoints(task.pts,"Task: "+task.title);
+      };
+    }
+    box.appendChild(row);
+  });
+}
+function renderLevels(){
+  var box=$("levelList");box.innerHTML="";
+  var lvl=levelOf();
+  for(var L=2;L<=Math.max(lvl+1,5);L++){
+    (function(L){
+      var reward=L*50,claimed=!!S.levelClaimed[L],reached=lvl>=L;
+      var row=document.createElement("div");row.className="task";
+      var right=claimed?'<span class="done-tag">Done ✓</span>'
+        :reached?'<button class="btn small gold">Claim +'+reward+'</button>'
+        :'<button class="btn small ghost" disabled>Level '+L+' Lagbe</button>';
+      row.innerHTML='<div class="info"><b>Level '+L+' Reward</b><span>'+fmt((L-1)*1000)+' total points earn korle unlock  •  <span class="pts">+'+reward+' pts</span></span>'+
+        '<div class="prog"><i style="width:'+Math.min(100,Math.round(S.totalEarned/((L-1)*1000)*100))+'%"></i></div></div>'+right;
+      var btn=row.querySelector("button");
+      if(btn&&reached&&!claimed)btn.onclick=function(){
+        S.levelClaimed[L]=true;save();addPoints(reward,"Level "+L+" Reward");
+      };
       box.appendChild(row);
+    })(L);
+  }
+}
+function achievements(){
+  return [
+    {name:"Prothom Ad",desc:"1 ta ad dekho",ok:S.totalAds>=1},
+    {name:"Ad Master",desc:"10 ta ad dekho",ok:S.totalAds>=10},
+    {name:"Ad King",desc:"50 ta ad dekho",ok:S.totalAds>=50},
+    {name:"1000 Points",desc:"Total 1000 earn",ok:S.totalEarned>=1000},
+    {name:"5000 Points",desc:"Total 5000 earn",ok:S.totalEarned>=5000},
+    {name:"Level 5",desc:"Level 5-e jao",ok:levelOf()>=5},
+    {name:"7 Din Streak",desc:"7 din check-in",ok:S.streak>=7},
+    {name:"Spin Pro",desc:"10 bar spin",ok:S.totalSpins>=10},
+    {name:"Prothom Withdraw",desc:"1 ta request dao",ok:S.withdraws.some(function(w){return w.status!=="cancelled"})}
+  ];
+}
+function renderAchievements(){
+  var list=achievements();
+  var unlocked=list.filter(function(a){return a.ok}).length;
+  $("achTag").textContent=unlocked+"/"+list.length+" unlock";
+  $("achGrid").innerHTML=list.map(function(a){
+    return '<div class="ach'+(a.ok?" unlocked":"")+'"><div class="medal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg></div><b>'+a.name+'</b><span>'+a.desc+(a.ok?" ✓":"")+'</span></div>';
+  }).join("");
+}
+function copyText(text,msg){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){toast(msg)}).catch(function(){toast("Copy holo na, manually copy koro.")});
+  }else{
+    var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);
+    ta.select();try{document.execCommand("copy");toast(msg)}catch(e){toast("Copy holo na.")}
+    ta.remove();
+  }
+}
+$("btnCopyRef").onclick=function(){copyText(refLink(),"Referral link copy hoyeche! Bondhuder pathao.")};
+$("btnShareRef").onclick=function(){
+  var text=encodeURIComponent("Ei Telegram Mini App-e ad dekhe points kamao, bKash-e withdraw koro! Amar referral code: ref_"+userId);
+  openLink("https://t.me/share/url?url="+encodeURIComponent(S.channel||"https://t.me/")+"&text="+text);
+};
+
+/* ---------- Withdraw ---------- */
+var wdMethod="bKash";
+var METHOD_INFO={
+  "bKash":{label:"bKash Number (11 digit)",ph:"01XXXXXXXXX",hint:"01 diye shuru, mot 11 digit-er bKash personal number dao.",mode:"tel"},
+  "Nagad":{label:"Nagad Number (11 digit)",ph:"01XXXXXXXXX",hint:"01 diye shuru, mot 11 digit-er Nagad personal number dao.",mode:"tel"},
+  "Rocket":{label:"Rocket Number (11 ba 12 digit)",ph:"01XXXXXXXXX",hint:"Rocket personal number dao — 11 digit, ba sheshe check digit shoho 12 digit.",mode:"tel"},
+  "USDT (TRC20)":{label:"USDT Wallet Address (TRC20)",ph:"T diye shuru address",hint:"TRC20 address T diye shuru hoy, mot 34 character. Vul network-e pathale taka harabe!",mode:"text"}
+};
+function validateNumber(method,number){
+  var n=(number||"").trim().replace(/[\s-]/g,"");
+  if(method==="USDT (TRC20)"){
+    if(!n)return{ok:false,msg:"USDT wallet address dao."};
+    if(!/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(n))return{ok:false,msg:"TRC20 address thik na — T diye shuru, mot 34 character hote hobe."};
+    return{ok:true,value:n,msg:"Address thik ache ✓"};
+  }
+  if(!n)return{ok:false,msg:method+" number dao."};
+  if(!/^\d+$/.test(n))return{ok:false,msg:"Number-e sudhu digit thakbe, onno kichu na."};
+  if(method==="Rocket"){
+    if(!/^01[3-9]\d{8}\d?$/.test(n))return{ok:false,msg:"Rocket number thik na — 01 diye shuru, 11 ba 12 digit hote hobe."};
+  }else{
+    if(!/^01[3-9]\d{8}$/.test(n))return{ok:false,msg:method+" number thik na — 01 diye shuru, mot 11 digit hote hobe (jemon 01712345678)."};
+  }
+  return{ok:true,value:n,msg:"Number thik ache ✓"};
+}
+function setMethod(m){
+  wdMethod=m;
+  document.querySelectorAll("#methodGrid .method").forEach(function(b){
+    b.classList.toggle("sel",b.getAttribute("data-method")===m);
+  });
+  var info=METHOD_INFO[m];
+  $("wdNumberLabel").textContent=info.label;
+  $("wdNumber").placeholder=info.ph;
+  $("wdNumber").setAttribute("inputmode",info.mode);
+  wdUpdate();
+}
+document.querySelectorAll("#methodGrid .method").forEach(function(b){
+  b.onclick=function(){setMethod(b.getAttribute("data-method"))};
+});
+document.querySelectorAll(".chip[data-amt]").forEach(function(c){
+  c.onclick=function(){$("wdAmount").value=c.getAttribute("data-amt");wdUpdate()};
+});
+$("chipMax").onclick=function(){
+  var max=Math.floor(S.balance/100)*100;
+  $("wdAmount").value=max>0?max:"";wdUpdate();
+};
+function wdUpdate(){
+  var amt=parseInt($("wdAmount").value,10)||0;
+  $("wdBalance").textContent=fmt(S.balance)+" pts";
+  $("wdBalanceBdt").textContent=fmt(bdt(S.balance))+" BDT";
+  $("wdCan").textContent=S.balance>=WD_MIN?"Haa, parba ✓":"Na — aro "+fmt(WD_MIN-S.balance)+" pts lagbe";
+  var pct=Math.min(100,Math.round(S.balance/WD_MIN*100));
+  $("wdBar").style.width=pct+"%";
+  $("wdBarTxt").textContent="Minimum withdraw "+fmt(WD_MIN)+" pts = 50 BDT. Tomar progress: "+pct+"%";
+  $("calcPts").textContent=fmt(amt)+" pts";
+  $("calcBdt").textContent=fmt(bdt(amt))+" BDT";
+  var num=$("wdNumber").value;
+  var hintEl=$("wdNumberHint"),input=$("wdNumber");
+  if(!num.trim()){
+    hintEl.textContent=METHOD_INFO[wdMethod].hint;hintEl.className="hint";input.className="";
+  }else{
+    var v=validateNumber(wdMethod,num);
+    hintEl.textContent=v.msg;hintEl.className="hint "+(v.ok?"ok":"err");
+    input.className=v.ok?"valid":"invalid";
+  }
+  var err="";
+  if(amt>0&&amt<WD_MIN)err="Minimum "+fmt(WD_MIN)+" points tulte hobe. Aro "+fmt(WD_MIN-amt)+" pts dao.";
+  else if(amt>S.balance)err="Balance-e oto points nai! Tomar balance "+fmt(S.balance)+" pts.";
+  $("wdError").textContent=err;
+  $("btnWithdraw").disabled=!(amt>=WD_MIN&&amt<=S.balance&&validateNumber(wdMethod,num).ok);
+}
+$("wdAmount").addEventListener("input",wdUpdate);
+$("wdNumber").addEventListener("input",wdUpdate);
+$("btnWithdraw").onclick=function(){
+  var v=validateNumber(wdMethod,$("wdNumber").value);
+  var amt=parseInt($("wdAmount").value,10)||0;
+  if(!v.ok){toast(v.msg);return}
+  if(amt<WD_MIN){toast("Minimum "+fmt(WD_MIN)+" points tulte hobe.");return}
+  if(amt>S.balance){toast("Balance-e oto points nai! Aro earn koro.");return}
+  askConfirm("Withdraw Confirm Koro",
+    "<b>"+fmt(amt)+" pts = "+fmt(bdt(amt))+" BDT</b><br>"+esc(wdMethod)+": <b>"+esc(v.value)+"</b><br><br>Request dile points balance theke kete Pending thakbe. Number vul hole ekhoni check kore nao!",
+    function(){
+      if(amt>S.balance){toast("Balance-e oto points nai!");return}
+      S.balance-=amt;
+      S.totalWithdrawnPts+=amt;
+      S.withdraws.unshift({id:Date.now(),method:wdMethod,number:v.value,pts:amt,at:Date.now(),status:"pending"});
+      S.history.unshift({label:"Withdraw Request ("+wdMethod+")",pts:-amt,at:Date.now()});
+      save();render();
+      $("wdAmount").value="";wdUpdate();
+      toast("Withdraw request pathano hoyeche! Status: Pending. Admin manually taka pathiye dibe.");
+      haptic("success");confetti();
     });
-  }
+};
 
-  /* ---------- Withdraw ---------- */
-  function wdUpdate(){
-    var amt = parseInt($("wdAmount").value, 10) || 0;
-    $("wdHint").textContent = amt > 0
-      ? (amt + " points = " + (amt/100).toFixed(0) + " BDT  •  Tomar balance: " + fmt(S.balance) + " points")
-      : "100 points = 1 BDT hisebe hisab hobe. Balance: " + fmt(S.balance) + " points.";
+/* ---------- Settings ---------- */
+$("zoneInput").value=S.zoneId||"";
+$("adsgramRewardInput").value=S.adsgramRewardId||"";
+$("adsgramIntInput").value=S.adsgramIntId||"";
+$("adsgramTaskInput").value=S.adsgramTaskId||"";
+$("channelInput").value=S.channel||"";
+function extractZone(v){
+  v=(v||"").trim();
+  var m=v.match(/data-zone=["'](\d+)["']/);if(m)return m[1];
+  m=v.match(/show_(\d+)/);if(m)return m[1];
+  m=v.match(/^\d{4,}$/);return m?m[0]:"";
+}
+$("btnSaveZone").onclick=function(){
+  var zone=extractZone($("zoneInput").value);
+  S.channel=$("channelInput").value.trim();
+  if(!zone){save();render();toast("Zone ID paoa gelo na — sudhu number ba puro script tag dao.");return}
+  S.zoneId=zone;save();render();$("zoneInput").value=zone;
+  toast("Zone ID save hoyeche! Ad load hocche...");
+  loadMonetag(zone).then(function(){
+    toast("Monetag SDK ready — ekhon real ad cholbe!");
+    var f=showFn();if(f)f({type:"preload",ymid:userId}).catch(function(){});
+    if(S.inAppOn)startInApp(true);
+  }).catch(function(){toast("SDK load holo na. Zone ID / internet check koro.")});
+};
+$("btnClearZone").onclick=function(){
+  S.zoneId="";sdkState="none";save();render();
+  var old=document.getElementById("monetag-sdk");if(old)old.remove();
+  $("zoneInput").value="";
+  setSdkStatus("Zone muche deya hoyeche — ads setup baki, ad cholbe na.");
+  toast("Zone ID muche deya hoyeche. Ads setup baki.");
+};
+function extractAdsgramId(v){
+  v=(v||"").trim();
+  var m=v.match(/blockId\s*[:=]\s*["']?([A-Za-z0-9_-]+)["']?/);if(m)return m[1];
+  m=v.match(/data-block-id=["']([A-Za-z0-9_-]+)["']/);if(m)return m[1];
+  return /^[A-Za-z0-9_-]+$/.test(v)?v:"";
+}
+function applyAdsgramIds(ids,msg){
+  S.adsgramRewardId=ids.reward;S.adsgramIntId=ids.int;S.adsgramTaskId=ids.task;S.adsgramBlockId=ids.reward;
+  lastTaskBlockId=null;save();render();
+  $("adsgramRewardInput").value=ids.reward;
+  $("adsgramIntInput").value=ids.int;
+  $("adsgramTaskInput").value=ids.task;
+  setAdsgramStatus(window.Adsgram&&typeof window.Adsgram.init==="function"
+    ?"AdsGram SDK ready! Reward: "+(ids.reward||"baki")+" • Interstitial: "+(ids.int||"baki")+" • Task: "+(ids.task||"baki")+" — Ads tab theke test koro."
+    :"AdsGram ID save hoyeche, kintu SDK ekhono load hoy nai — reload dao.");
+  toast(msg);
+}
+$("btnSaveAdsGram").onclick=function(){
+  var r=extractAdsgramId($("adsgramRewardInput").value).replace(/^ads-/i,"");
+  var i=extractAdsgramId($("adsgramIntInput").value);if(/^\d+$/.test(i))i="int-"+i;
+  var t=extractAdsgramId($("adsgramTaskInput").value);if(/^\d+$/.test(t))t="task-"+t;
+  applyAdsgramIds({reward:r,int:i,task:t},"AdsGram 3ta Block ID save hoyeche — Ads tab theke test koro!");
+};
+$("btnResetAdsGram").onclick=function(){
+  applyAdsgramIds({reward:DEFAULT_ADSGRAM.reward,int:DEFAULT_ADSGRAM.int,task:DEFAULT_ADSGRAM.task},
+    "Default AdsGram ID bosano hoyeche: 66829 / int-66830 / task-66831");
+};
+$("btnCopyCode").onclick=function(){copyText($("sdkCode").value,"Code copy hoyeche!")};
+var resetArmed=false;
+$("btnReset").onclick=function(){
+  if(!resetArmed){
+    resetArmed=true;this.textContent="Sotti muche felba? Abar chap dao confirm korte";
+    var btn=this;setTimeout(function(){resetArmed=false;btn.textContent="Sob Data Reset Koro"},4000);
+    return;
   }
-  $("wdAmount").addEventListener("input", wdUpdate);
-  $("btnWithdraw").onclick = function(){
-    var method = $("wdMethod").value;
-    var number = $("wdNumber").value.trim();
-    var amt = parseInt($("wdAmount").value, 10) || 0;
-    if (!number) { toast("Age number / wallet address dao."); return; }
-    if (amt < 5000) { toast("Minimum 5000 points tulte hobe."); return; }
-    if (amt > S.balance) { toast("Balance-e oto points nai! Aro earn koro."); return; }
-    S.balance -= amt;
-    S.withdraws.unshift({ method:method, number:number, pts:amt, at:Date.now(), status:"pending" });
-    S.history.unshift({ label:"Withdraw Request ("+method+")", pts:-amt, at:Date.now() });
-    save(); render(); wdUpdate();
-    $("wdAmount").value = "";
-    toast("Withdraw request pathano hoyeche! Admin manually taka pathiye dibe.");
-    haptic("success");
-  };
+  localStorage.removeItem(KEY);location.reload();
+};
 
-  /* ---------- Settings ---------- */
-  $("zoneInput").value = S.zoneId || "";
-  $("channelInput").value = S.channel || "";
-  function extractZone(v){
-    v = (v || "").trim();
-    var m = v.match(/data-zone=["'](\d+)["']/);
-    if (m) return m[1];
-    m = v.match(/show_(\d+)/);
-    if (m) return m[1];
-    m = v.match(/^\d{4,}$/);
-    return m ? m[0] : "";
-  }
-  $("btnSaveZone").onclick = function(){
-    var zone = extractZone($("zoneInput").value);
-    S.channel = $("channelInput").value.trim();
-    if (!zone) { save(); render(); toast("Zone ID paoa gelo na — sudhu number ba puro script tag dao."); return; }
-    S.zoneId = zone; save(); render();
-    $("zoneInput").value = zone;
-    toast("Zone ID save hoyeche! Ad load hocche...");
-    loadMonetag(zone).then(function(){
-      toast("Monetag SDK ready — ekhon real ad cholbe!");
-      var f = showFn();
-      if (f) f({ type:"preload", ymid:userId }).catch(function(){});
-      if (S.inAppOn) startInApp(true);
-    }).catch(function(){
-      toast("SDK load holo na. Zone ID / internet check koro.");
-    });
-  };
-  $("btnClearZone").onclick = function(){
-    S.zoneId = ""; sdkState = "none"; save(); render();
-    var oldSdk = document.getElementById("monetag-sdk");
-    if (oldSdk) oldSdk.remove();
-    $("zoneInput").value = "";
-    setSdkStatus("Zone muche deya hoyeche — ads setup baki, ad cholbe na.");
-    toast("Zone ID muche deya hoyeche. Ads setup baki.");
-  };
-  $("btnCopyCode").onclick = function(){
-    var code = $("sdkCode").value;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(code).then(function(){ toast("Code copy hoyeche!"); });
-    } else {
-      $("sdkCode").select(); document.execCommand("copy"); toast("Code copy hoyeche!");
-    }
-  };
-  var resetArmed = false;
-  $("btnReset").onclick = function(){
-    if (!resetArmed) {
-      resetArmed = true;
-      this.textContent = "Sotti muche felba? Abar chap dao confirm korte";
-      var btn = this;
-      setTimeout(function(){ resetArmed = false; btn.textContent = "Sob Data Reset Koro"; }, 4000);
-      return;
-    }
-    localStorage.removeItem(KEY);
-    location.reload();
-  };
-
-  /* ---------- Start ---------- */
-  render(); wdUpdate();
-  if (S.zoneId) {
-    loadMonetag(S.zoneId).then(function(){
-      var f = showFn();
-      if (f) f({ type:"preload", ymid:userId }).catch(function(){});
-      if (S.inAppOn) startInApp(true);
-    }).catch(function(){});
-  } else {
-    setSdkStatus("Ads setup baki — Wallet tab-er Settings theke Zone ID bosale real Monetag ad chalu hobe.");
-  }
+/* ---------- Start ---------- */
+setMethod("bKash");
+render();wdUpdate();
+if(S.zoneId){
+  loadMonetag(S.zoneId).then(function(){
+    var f=showFn();if(f)f({type:"preload",ymid:userId}).catch(function(){});
+    if(S.inAppOn)startInApp(true);
+  }).catch(function(){});
+}else{
+  setSdkStatus("Ads setup baki — Wallet tab-er Settings theke Zone ID bosale real Monetag ad chalu hobe.");
+}
+setAdsgramStatus(window.Adsgram
+  ?"AdsGram SDK ready! Reward: "+(S.adsgramRewardId||"baki")+" • Interstitial: "+(S.adsgramIntId||"baki")+" • Task: "+(S.adsgramTaskId||"baki")+" — Ads tab theke test koro."
+  :"AdsGram ID bosano ache (Reward "+(S.adsgramRewardId||"baki")+" / "+(S.adsgramIntId||"baki")+" / "+(S.adsgramTaskId||"baki")+") , SDK load hocche...");
 })();
 </script>
 </body>
